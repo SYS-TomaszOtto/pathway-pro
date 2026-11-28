@@ -109,6 +109,9 @@ function parsePrr(paragraphs) {
     s.state = s.words >= DRAFT_WORDS ? 'draft' : anyText.trim() || s.listed.length ? 'placeholder' : 'empty';
     for (const b of s.blocks) { b.words = b.paragraphs.filter((t) => !isPlaceholder(t)).reduce((n, t) => n + words(t), 0); b.thin = b.words < 15; }
     s.discussed = [...new Set(s.blocks.map((b) => b.code))].sort(natural);
+    // written about (green in the editor): a {CODE} write-up with real words, or the code typed in a real sentence
+    s.mentioned = [...new Set([...s.blocks.filter((b) => b.words > 0).map((b) => b.code),
+      ...[...s.general, ...s.blocks.flatMap((b) => b.paragraphs)].filter((t) => !isPlaceholder(t)).flatMap(expandCodes)])].sort(natural);
     s.listed = [...new Set(s.listed)];
   }
   return { title, sections };
@@ -120,8 +123,8 @@ function sectionChecks(s, codes, accepted) {
   if (s.state === 'draft' && !s.listed.length && !s.discussed.length) out.push(['warn', 'no evidence referenced: add an "Evidence:" line and a {CODE} tag before each item you write about']);
   const unknown = [...new Set([...s.listed, ...s.discussed])].filter((c) => !codes.has(c));
   if (unknown.length) out.push(['error', 'not found in your evidence: ' + unknown.join(', ')]);
-  const notDiscussed = s.listed.filter((c) => !s.discussed.includes(c) && codes.has(c));
-  if (notDiscussed.length && s.state === 'draft') out.push(['warn', 'listed but not written about ({CODE} tag missing): ' + notDiscussed.join(', ')]);
+  const notDiscussed = s.listed.filter((c) => !(s.mentioned || s.discussed).includes(c) && codes.has(c));
+  if (notDiscussed.length && s.state === 'draft') out.push(['warn', 'listed but not written about yet: ' + notDiscussed.join(', ')]);
   const notListed = s.discussed.filter((c) => !s.listed.includes(c));
   if (notListed.length && s.listed.length) out.push(['warn', 'written about but not in the Evidence line: ' + notListed.join(', ')]);
   const thin = s.blocks.filter((b) => b.thin).map((b) => b.code);

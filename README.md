@@ -16,7 +16,7 @@ Use **Microsoft Edge** or **Google Chrome** on a computer. Other browsers cannot
 - **Summary**: overall completion, next steps, a table by attribute and by sub-attribute (every level slot and the evidence in it), evidence by folder, and how each file is used (not used anywhere, mapped but not in a report, in a report but not mapped there). **Print summary** gives one page for a meeting.
 - **Evidence**: lists every file in your Evidence folder, which has one sub-folder per kind of evidence, with filters by folder, sub-attribute and your mentor's check. Each file's page shows the file first, then a summary, and one card per sub-attribute it is mapped to: level, strength, the official wording, standards, how it contributes, why that level, quotes and a comment thread with your mentor.
 - **Attributes and KSBs** (one page): shows what is covered and what is missing, against a goal of 3 pieces of evidence per level for each sub-attribute. Below it, the KSBs, where you can rate how well you know each item (1 to 5) and re-rate over time.
-- **Reports**: write your PRR in Pathway Pro (saved as you type, with a history and a Word copy for your mentor), or in Word, which it reads without changing. Either way it checks the structure:
+- **Reports**: write your PRR in Pathway Pro (saved as you type, with a history and a Word copy for your mentor), or in Word, which it reads without changing. In Pathway Pro the **Evidence line under each heading fills itself** from the evidence you mapped to that sub-attribute, so nobody types it. Beside the editor, a list shows each piece of evidence: **✓ green "Written about"** once a paragraph refers to it, **✗ red "Not written about yet"** until then (with an Insert button), and **! amber** for a code typed in by hand that isn't mapped there. Either way it checks the structure:
   - evidence listed but not written about;
   - codes that don't exist;
   - very short write-ups;
@@ -25,6 +25,7 @@ Use **Microsoft Edge** or **Google Chrome** on a computer. Other browsers cannot
 - **Meetings**: you import a Teams transcript and tag each line as Done, To do or Teaching. To-dos become actions, and the tool writes the meeting notes in Word.
 - **CPD**: follows ICE's CPD guidance, with a Development Action Plan and a Personal Development Record. It shows hours per year, and exports Word files in the layout of ICE's CPD templates. There is also a "CPD record only" mode.
 - **Skills**: split development areas into small skills and work through each with your mentor in a 9-step cycle (briefing, questions, explanation, Q&A, feedback, full task, review, notes, update). Rate yourself over time, log sessions as CPD, and make a training pack once you could teach it.
+- **Fills the screen**: every page uses the full width of the window, from a phone to an ultrawide monitor, with the tabs and main buttons in a bar at the bottom.
 - **Mentor**: your mentor uses the same tool to record an assessment per sub-attribute, kept in their own folder. Each of you can only read the other's folder, because OneDrive's sharing enforces it.
 
 ## Getting started
@@ -91,7 +92,7 @@ A typical route. Steps 3 to 9 repeat as your portfolio grows.
    *What you'll see:* a card for each one under the file, and the file no longer counts as "not mapped".
 5. **Check Attributes for gaps.** Open **Attributes**. Each sub-attribute needs 3 pieces of evidence at each level (you can change this number). Plan what to collect next.
    *What you'll see:* a bar per sub-attribute. Home lists the biggest gaps under Next steps.
-6. **Write your report.** On **Reports**, press **Start** for an attribute to write it in Pathway Pro, checked as you type (**Make Word** saves a copy for your mentor to comment on). Or **New Word PRR from template…** makes a Word file in **0 - Reports**. Under each heading such as **2b – …**, add a line like **Evidence: CO-00, CA-03**. Put **{CO-00}** before you write about that file.
+6. **Write your report.** On **Reports**, press **Start** for an attribute to write it in Pathway Pro, checked as you type (**Make Word** saves a copy for your mentor to comment on). Or **New Word PRR from template…** makes a Word file in **0 - Reports**. Under each heading such as **2b – …**, the line **Evidence: CO-00, CA-03** fills itself from what you mapped (in a Word file you type it). Put **{CO-00}** before you write about that file; the list beside the editor turns it from ✗ red to ✓ green.
    *What you'll see:* the file listed on Reports with its sections.
 7. **Run the Reports checks.** Save the Word file, then press **Re-read Word files** on **Reports**. Fix what it flags in Word and check again.
    *What you'll see:* warnings such as evidence listed but not written about, codes that do not exist, or very short write-ups.

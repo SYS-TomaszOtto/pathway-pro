@@ -65,6 +65,19 @@ Mentor comments (comments.xml, replies and resolved state from commentsExtended.
 are listed per section; the apprentice marks each one done / won't do with a response, and can export a
 "Response to feedback" Word table.
 
+## Automatic Evidence line (27 Nov 2026)
+In a report written in Pathway Pro (`09b-prr-edit.js`), opening the editor runs `syncEvidenceLines`: under each `## 2b`
+heading the `Evidence:` line lists every code mapped to 2b (any level), sorted, runs of three or more shortened by
+`compressCodes` ("CA-00 to CA-03"). Codes typed in by hand stay (amber "not mapped" in the list); codes the app put in
+before drop out once unmapped (`P().prrAuto = {sub: [codes]}` remembers what it put in). A requirement with mapped
+evidence but no heading gets a heading and line in framework order. A banner says what changed and it saves like any
+edit. Word reports and the mentor's read-only view are never rewritten. Paragraphs are never touched.
+"Written about" (`section.mentioned` in `parsePrr`): a `{CODE}` write-up with real words, or the code typed in a
+non-placeholder sentence. The side panel lists the section's evidence: ✓ green "Written about", ✗ red "Not written about
+yet" with an Insert button, ! amber "Not mapped", – grey "No code"; never colour alone. The preview's Evidence line
+marks each code ✓/✗ (Print leaves the marks out); Reports shows "n of m" mapped items written about.
+Tests: `testEvidenceLine()` (in `testSuite`).
+
 ## Minimum level and built-in frameworks
 A requirement may have `min` (a level id): it is then met by `goal` distinct evidence items at that level or above
 (IStructE core objectives each have a minimum standard). Without `min`, every level needs `goal` items.

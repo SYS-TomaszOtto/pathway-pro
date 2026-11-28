@@ -45,13 +45,109 @@ async function noteStart(g) {
   return { text: parts.join('\n\n') + '\n', origin: '' };
 }
 
+// ---------- the automatic Evidence line (27 Nov 2026) ----------
+// Under each "## 2b" heading the Evidence line lists what is mapped to 2b on the Evidence page (any level), so nobody
+// types it. Codes typed in by hand stay (shown amber when not mapped); codes the app put in earlier drop out once they
+// are no longer mapped. P().prrAuto = { '2b': ['CO-14', ...] } remembers what the app put in last time.
+const mappedItems = (sub) => evidenceItems().filter((i) => ((i.rec && i.rec.maps) || []).some((m) => m.sub === sub));
+const mappedCodes = (sub) => [...new Set(mappedItems(sub).map((i) => i.code).filter(Boolean))].sort(natural);
+
+// ['CA-00','CA-01','CA-02','CO-14'] -> "CA-00 to CA-02, CO-14" (runs of three or more are shortened)
+function compressCodes(codes) {
+  const list = [...new Set(codes)].sort(natural), out = [];
+  const part = (c) => { const m = /^([A-Z]{2,3})-(\d+)$/.exec(c); return m ? [m[1], m[2]] : [c, '']; };
+  for (let i = 0; i < list.length;) {
+    let j = i;
+    while (j + 1 < list.length) {
+      const [p, n] = part(list[j]), [p2, n2] = part(list[j + 1]);
+      if (n && p2 === p && n2.length === n.length && +n2 === +n + 1) j++; else break;
+    }
+    out.push(j - i >= 2 ? `${list[i]} to ${list[j]}` : list.slice(i, j + 1).join(', '));
+    i = j + 1;
+  }
+  return out.join(', ');
+}
+
+const edHeadId = (line) => { const h = /^#{2,3}\s+(.*)$/.exec(line.trim()); const m = h && HEADING_RE.exec(h[1]); return (m && subIdFromHeading(m[1])) || null; };
+const HAS_TAG = /\{\s*[A-Z]{2,3}-\d{2,3}\s*\}/;
+
+// Bring every Evidence line of one attribute's report in step with the mappings.
+// Returns { text, changed: [sub ids], added: [sub ids given a new heading], auto: { sub: codes } }.
+function syncEvidenceLines(text, g, prev = {}) {
+  const subs = SUBS.filter((a) => String(a.group) === String(g));
+  const lines = String(text).split('\n');
+  const changed = [], added = [], auto = {};
+  const heads = () => lines.map((l, i) => ({ id: edHeadId(l), at: i })).filter((h) => h.id && subs.some((a) => a.id === h.id));
+  const found = heads();
+  for (let k = found.length - 1; k >= 0; k--) {
+    const { id, at } = found[k];
+    let end = lines.length;
+    for (let i = at + 1; i < lines.length; i++) if (/^#{1,3}\s/.test(lines[i].trim())) { end = i; break; }
+    let ev = -1;
+    for (let i = at + 1; i < end; i++) { const t = lines[i].trim(); if (EVIDENCE_RE.test(t)) { ev = i; break; } if (HAS_TAG.test(t)) break; }
+    const mapped = mappedCodes(id);
+    auto[id] = mapped;
+    if (found.findIndex((h) => h.id === id) !== k) continue;   // the same heading twice: only the first is kept in step
+    const had = ev >= 0 ? expandCodes(EVIDENCE_RE.exec(lines[ev].trim())[1]) : [];
+    const was = new Set(prev[id] || []);
+    const want = [...new Set([...had.filter((c) => mapped.includes(c) || !was.has(c)), ...mapped])].sort(natural);
+    if (want.length === had.length && want.every((c) => had.includes(c))) continue;
+    const line = 'Evidence: ' + compressCodes(want);
+    if (ev >= 0) lines[ev] = line; else lines.splice(at + 1, 0, '', line);
+    changed.push(id);
+  }
+  // a requirement with mapped evidence but no heading yet: add the heading and its line in framework order
+  for (const a of subs) {
+    const mapped = mappedCodes(a.id);
+    if (!mapped.length || found.some((h) => h.id === a.id)) continue;
+    auto[a.id] = mapped;
+    const order = subs.indexOf(a), next = heads().find((h) => subs.findIndex((x) => x.id === h.id) > order);
+    const block = [`## ${a.id} – ${a.text}`, '', 'Evidence: ' + compressCodes(mapped), ''];
+    if (next) lines.splice(next.at, 0, ...block);
+    else { while (lines.length && !lines[lines.length - 1].trim()) lines.pop(); lines.push('', ...block); }
+    added.push(a.id);
+  }
+  return { text: lines.join('\n'), changed: changed.reverse(), added, auto };
+}
+
+// The evidence list in the side panel for one section: one row per item, green / red / amber, never colour alone.
+function evidenceRows(s) {
+  const mapped = mappedCodes(s.id), said = new Set(s.mentioned || s.discussed);
+  const codes = [...new Set([...s.listed, ...mapped])].sort(natural);
+  const rows = codes.map((code) => {
+    const it = itemByCode(code), on = mapped.includes(code), yes = said.has(code);
+    return { code, title: it ? it.title : '', known: !!it, mapped: on, written: yes, state: !on ? 'unmapped' : yes ? 'yes' : 'no' };
+  });
+  const nocode = mappedItems(s.id).filter((i) => !i.code);
+  return { rows, nocode };
+}
+function evidenceListHtml(s, ed) {
+  const { rows, nocode } = evidenceRows(s);
+  if (!rows.length && !nocode.length) return `<p class="small muted">No evidence mapped to ${esc(s.id)} yet. Map some on the Evidence page and it appears on the Evidence line here.</p>`;
+  const done = rows.filter((r) => r.mapped && r.written).length, total = rows.filter((r) => r.mapped).length;
+  const ICON = { yes: '✓', no: '✗', unmapped: '!' };
+  return `<h3 class="ev-head">Evidence for ${esc(s.id)} <span class="small muted">${done} of ${total} written about</span></h3>
+    <ul class="ev-list">${rows.map((r) => {
+      const state = r.state === 'yes' ? 'Written about' : r.state === 'no' ? 'Not written about yet' : `Not mapped to ${s.id}${r.written ? ', written about' : ', not written about yet'}`;
+      return `<li class="ev-row ev-${r.state}"><span class="ev-icon" aria-hidden="true">${ICON[r.state]}</span><span class="ev-body"><span>${r.known ? codeLink(r.code) : esc(r.code)} <span class="ev-title">${esc(r.title)}</span></span>
+        <span class="ev-state">${state}</span></span>${ed && !r.written && r.known ? `<button type="button" class="small ev-ins" data-ins="${esc(r.code)}" aria-label="Insert {${esc(r.code)}} at the cursor">Insert</button>` : ''}</li>`;
+    }).join('')}${nocode.map((i) => `<li class="ev-row ev-nocode"><span class="ev-icon" aria-hidden="true">–</span><span class="ev-body"><span>${itemLink(i)}</span>
+      <span class="ev-state">No code: give it one on the Evidence page</span></span></li>`).join('')}</ul>`;
+}
+
 const mdInline = (s) => linkify(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>')
   .replace(/\{\s*(<a [^>]*>[A-Z]{2,3}-\d{2,3}<\/a>|<span [^>]*>[A-Z]{2,3}-\d{2,3}<\/span>|[A-Z]{2,3}-\d{2,3})\s*\}/g, '<span class="ed-tag">$1</span>');
-function notePreview(text) {
+// marks = the parsed report: each code on an Evidence line gets ✓ (written about) or ✗ (not yet). Print leaves them out.
+function notePreview(text, marks) {
+  let sec = null;
   return String(text).split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
     const h = /^(#{1,3})\s+(.*)$/.exec(l);
-    if (h) return `<h${h[1].length + 1}>${mdInline(h[2])}</h${h[1].length + 1}>`;
+    if (h) { const id = edHeadId(l); sec = marks && id ? marks.sections.find((x) => x.id === id) : null; return `<h${h[1].length + 1}>${mdInline(h[2])}</h${h[1].length + 1}>`; }
     const e = EVIDENCE_RE.exec(l);
+    if (e && sec) {
+      const said = new Set(sec.mentioned || []);
+      return `<p class="ed-evline"><b>Evidence:</b> ${expandCodes(e[1]).map((c) => `<span class="ev-mark ev-${said.has(c) ? 'yes' : 'no'}">${linkify(c)}<span class="ev-icon">${said.has(c) ? '✓' : '✗'}</span><span class="sr-only">${said.has(c) ? ' written about' : ' not written about yet'}</span></span>`).join(' ')}</p>`;
+    }
     return e ? `<p class="ed-evline"><b>Evidence:</b> ${mdInline(e[1])}</p>` : `<p>${mdInline(l)}</p>`;
   }).join('');
 }
@@ -67,7 +163,15 @@ VIEWS.edit = async (arg) => {
   if (found) text = found.text;
   else if (!canEdit()) return `<a href="#reports">← Reports</a><h1>PRR · Attribute ${esc(g)}</h1><p class="muted">Not written in Pathway Pro yet.</p>`;
   else { const st = await noteStart(g); text = st.text; from = st.origin; origin = from ? 'word' : 'new'; }
-  ED = { group: g, path, saved: found ? text : '', mtime: found ? found.mtime : 0, origin, from, lastHist: 0 };
+  let synced = { changed: [], added: [] };
+  if (canEdit()) {
+    synced = syncEvidenceLines(text, g, (P().prrAuto || {}));
+    text = synced.text;
+    const before = JSON.stringify(P().prrAuto || {});
+    P().prrAuto = Object.assign(P().prrAuto || {}, synced.auto);
+    if (JSON.stringify(P().prrAuto) !== before) changed();
+  }
+  ED = { group: g, path, saved: found ? found.text : '', mtime: found ? found.mtime : 0, origin, from, lastHist: 0, synced };
   const ed = canEdit();
   return `<a href="#reports">← Reports</a>
     <div class="row spread"><h1>PRR · Attribute ${esc(g)} <span class="small muted">${esc(grp.title)}</span></h1><span class="save-state" id="edState">${origin === 'note' ? 'Saved' : 'Not saved yet'}</span></div>
@@ -76,12 +180,13 @@ VIEWS.edit = async (arg) => {
       <button type="button" id="edPrint">Print / PDF</button><button type="button" id="edHist">History</button></div>
     ${origin === 'word' ? `<div class="banner">Converted from your Word draft (${esc(ED.from)}). It becomes a report in Pathway Pro when you press <b>Save</b>; the Word file is left as it is.</div>`
       : origin === 'new' ? '<div class="banner">A new report with a heading for each requirement and the evidence you have mapped. It is created when you press <b>Save</b>.</div>' : ''}
+    ${synced.changed.length || synced.added.length ? `<div class="banner" role="status">Evidence lines brought up to date from the Evidence page:${synced.changed.length ? ` updated ${synced.changed.map(esc).join(', ')}` : ''}${synced.changed.length && synced.added.length ? ';' : ''}${synced.added.length ? ` new heading${synced.added.length > 1 ? 's' : ''} for ${synced.added.map(esc).join(', ')}` : ''}.${origin === 'note' ? ' Saved by itself in a moment.' : ''}</div>` : ''}
     <div class="ed-grid">
       <div class="ed-src"><textarea id="edSrc" spellcheck="true" aria-label="Report text"${ed ? '' : ' readonly'}>${esc(text)}</textarea><div id="edSuggest" class="ed-suggest" role="listbox" aria-label="Evidence codes" hidden></div></div>
       <div class="card ed-side" id="edSide" aria-live="polite"></div>
       <div class="card prr-doc" id="edPreview" aria-label="Preview"></div>
     </div>
-    <p class="small muted"><code>## 2b – heading</code> starts a section, <code>Evidence: CO-14, CA-00 to CA-18</code> lists its evidence, <code>{CO-14}</code> starts the write-up about that item, <code>**bold**</code>, <code>*italic*</code>.
+    <p class="small muted"><code>## 2b – heading</code> starts a section, <code>Evidence: CO-14, CA-00 to CA-18</code> lists its evidence (filled in for you from the Evidence page), <code>{CO-14}</code> starts the write-up about that item (it turns green once you write about it, or just mention CO-14 in a sentence), <code>**bold**</code>, <code>*italic*</code>.
       ${ed ? 'Saves by itself two seconds after you stop typing.' : ''} The file is <code>${esc(path)}</code>.</p>`;
 };
 
@@ -96,7 +201,7 @@ function edCheck() {
   if (!src) return;
   const doc = parsePrr(noteParas(src.value));
   const prev = $('#edPreview'), y = prev.scrollTop;
-  prev.innerHTML = notePreview(src.value) || '<p class="muted">Nothing written yet.</p>';
+  prev.innerHTML = notePreview(src.value, doc) || '<p class="muted">Nothing written yet.</p>';
   prev.scrollTop = y;
   const items = evidenceItems();
   const codes = new Set(items.map((i) => i.code).filter(Boolean));
@@ -107,7 +212,8 @@ function edCheck() {
   if (!s) { $('#edSide').innerHTML = miss + '<p class="muted small">Put the cursor in a section to see its checks.</p>'; return; }
   const issues = sectionChecks(s, codes, mapped);
   $('#edSide').innerHTML = `<h2>${subLink(s.id)} ${prrChip(s.state === 'draft' && !issues.some((i) => i[0] !== 'info') ? 'ready' : s.state)}</h2>
-    <p class="small">${s.words} words · written about: ${s.discussed.map(codeLink).join(' ') || 'none'}</p>
+    <p class="small">${s.words} words</p>
+    ${evidenceListHtml(s, canEdit())}
     ${issues.map(([lv, t]) => `<div class="issue ${lv}">${linkify(t)}</div>`).join('') || '<p class="small good">No problems found by the checks.</p>'}${miss}
     <p class="small"><a href="#feedback?sub=${esc(s.id)}">Feedback on ${esc(s.id)}</a></p>`;
 }
@@ -200,6 +306,17 @@ VIEWS.edit.after = () => {
     else if (e.key === 'Escape') { e.preventDefault(); box.hidden = true; }
   });
   $('#edSuggest').addEventListener('mousedown', (e) => { const d = e.target.closest('[data-code]'); if (d) { e.preventDefault(); edInsert(d.dataset.code); } });
+  $('#edSide').addEventListener('mousedown', (e) => { if (e.target.closest('[data-ins]')) e.preventDefault(); });   // keep the cursor in the text
+  $('#edSide').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ins]');
+    if (!b || !canEdit()) return;
+    // a new paragraph at the end of the line the cursor is on
+    const v = src.value, eol = v.indexOf('\n', src.selectionStart), at = eol < 0 ? v.length : eol;
+    const line = v.slice(v.lastIndexOf('\n', at - 1) + 1, at).trim();
+    src.setRangeText((line ? '\n\n' : '') + `{${b.dataset.ins}} `, at, at, 'end');
+    $('#edSuggest').hidden = true; src.focus(); src.dispatchEvent(new Event('input'));
+  });
+  if (ED.origin === 'note' && (ED.synced.changed.length || ED.synced.added.length)) src.dispatchEvent(new Event('input'));
   on('edSave', () => edSave(true));
   on('edTag', () => { src.focus(); edSuggest(''); });
   on('edEvLine', () => {

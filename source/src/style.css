@@ -178,7 +178,7 @@ header.top .brand small { font-weight: 400; color: var(--muted); margin-left: .4
 #searchResults a:hover, #searchResults a.sel { background: var(--accent-soft); text-decoration: none; }
 #searchResults .kind { display: inline-block; width: 5.5rem; color: var(--muted); font-size: .8rem; }
 
-main { padding: 24px 24px 60px; max-width: 2600px; margin: 0 auto; }
+main { padding: 24px 24px 60px; }
 .banner { padding: .6rem .9rem; border-radius: var(--radius); margin-bottom: .8rem; background: var(--part-soft); color: var(--ink); border: 1px solid var(--line); }
 .banner.bad { background: var(--bad-soft); }
 .banner.info { background: var(--accent-soft); }
@@ -312,7 +312,7 @@ img.preview { object-fit: contain; height: auto; max-height: 100%; }
   body:has(.item-cols) .item-cols .item-scroll { overflow-y: auto; padding-right: 6px; padding-bottom: 16px; }
   body:has(.item-cols) .item-cols .preview-inline { position: static; height: 100%; min-height: 0; }
 }
-.docx-view { padding: 18px 24px; max-width: 60rem; }
+.docx-view { padding: 18px 24px; }
 .docx-view h1 { font-size: 1.4rem; } .docx-view h2 { font-size: 1.15rem; } .docx-view h3 { font-size: 1rem; }
 .docx-view mark { background: var(--mark); color: inherit; }
 .doc-comment { margin: .2rem 0 .6rem 1rem; padding: .3rem .6rem; border-left: 3px solid var(--part); background: var(--part-soft); font-size: .9rem; }
@@ -328,7 +328,7 @@ dialog::backdrop { background: var(--backdrop); }
 .toast.gone { opacity: 0; }
 
 /* welcome */
-.welcome { max-width: 920px; margin: 30px auto; }
+.welcome { margin: 24px 0; }
 .welcome .choices { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin: 18px 0; }
 .welcome .choice { text-align: left; display: block; padding: 16px; white-space: normal; height: 100%; }
 .welcome .choice b { display: block; font-size: 1.05rem; margin-bottom: .3rem; }
@@ -451,7 +451,7 @@ body.has-tabbar { padding-bottom: var(--tabbar-space); }
 html:has(body.has-tabbar) { scroll-padding-bottom: calc(var(--tabbar-space) + 8px); }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: var(--tabbar-bg); border-top: 1px solid var(--line);
   box-shadow: var(--shadow-bar); padding-bottom: var(--tabbar-safe); }
-.tabbar-dock { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; max-width: 1200px; margin: 0 auto; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.tabbar-dock { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
 .tabbar-dock .search-wrap #search { width: 100%; }
 .dock-filters { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; }
 .dock-filters:empty { display: none; }
@@ -468,15 +468,15 @@ html:has(body.has-tabbar) { scroll-padding-bottom: calc(var(--tabbar-space) + 8p
   .tabbar-dock .filter-controls { display: none; order: -1; flex: 1 1 100%; flex-wrap: wrap; gap: 4px; align-items: center; padding-bottom: 2px; }
   .tabbar-dock .sub-tabs.open .filter-controls { display: flex; }
 }
-.tabbar-in { display: flex; justify-content: center; width: 100%; max-width: 760px; margin: 0 auto; height: calc(var(--tabbar-h) - 1px); padding: 0 4px; }
-.tabbar [role=tab] { position: relative; flex: 1 1 0; min-width: 0; max-width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+.tabbar-in { display: flex; justify-content: center; width: 100%; height: calc(var(--tabbar-h) - 1px); padding: 0 4px; }
+.tabbar [role=tab] { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   padding: 6px 4px 5px; margin: 0; border: 0; border-top: 3px solid transparent; border-radius: 0; background: none; color: var(--tab-ink); font: inherit; font-size: .8rem; line-height: 1.15;
   cursor: pointer; text-decoration: none; min-height: 44px; box-shadow: none; }
 .tabbar [role=tab]:hover { color: var(--ink); background: var(--soft); text-decoration: none; }
 .tabbar [role=tab].active { color: var(--tab-active-ink); border-top-color: var(--tab-active-ink); font-weight: 600; }
 .tabbar [role=tab]:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; border-radius: 8px; }
 .tabbar #moreBtn[aria-expanded=true] { color: var(--ink); background: var(--soft); }
-@media (min-width: 900px) { .tabbar-in { max-width: 1200px; } }
+
 .tabbar .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab-icon { flex: none; display: block; }
 .tabbar .count, .more-sheet .count { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 999px; background: var(--bad-soft); color: var(--bad); font-size: .72rem; font-weight: 600; text-align: center; line-height: 1.4; }
@@ -561,7 +561,7 @@ ul.facts .chip { margin: 0; }
 @keyframes meter-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ---------- lessons (23-lessons.js) ---------- */
-.lesson { max-width: 1000px; margin: 0 auto; }
+.lesson { margin: 0; }
 .lesson-kicker { font-family: var(--font-display); color: var(--muted); font-size: .85rem; margin: 0; text-transform: uppercase; letter-spacing: .05em; }
 .lesson-learn { background: var(--panel); border: 1px solid var(--card-line); border-radius: var(--radius); padding: .5rem .9rem; margin: .4rem 0 1rem; }
 .lesson-learn ul { margin: .2rem 0; padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; }
@@ -686,12 +686,28 @@ label.sk-inline { display: inline-flex; gap: 6px; align-items: center; margin: 0
 .prr-doc h2 { margin-top: 0; } .prr-doc h3 { margin: 1rem 0 .3rem; }
 .ed-tag { font-weight: 600; }
 .ed-evline { color: var(--muted); }
+.ev-head { font-size: 1rem; margin: .6rem 0 .3rem; }
+.ev-list { list-style: none; margin: 0 0 .6rem; padding: 0; }
+.ev-row { display: flex; align-items: flex-start; gap: .45rem; padding: .3rem .4rem; border-left: 4px solid var(--line-strong); border-radius: 4px; margin-bottom: 3px; }
+.ev-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ev-title { color: var(--ink); font-size: .85rem; overflow-wrap: anywhere; }
+.ev-state { font-size: .8rem; font-weight: 600; }
+.ev-icon { font-weight: 700; width: 1.1rem; flex: none; text-align: center; }
+.ev-yes { border-left-color: var(--good); background: var(--good-soft); } .ev-yes .ev-icon, .ev-yes .ev-state { color: var(--good); }
+.ev-no { border-left-color: var(--bad); background: var(--bad-soft); } .ev-no .ev-icon, .ev-no .ev-state { color: var(--bad); }
+.ev-unmapped { border-left-color: var(--part); background: var(--part-soft); } .ev-unmapped .ev-icon, .ev-unmapped .ev-state { color: var(--part); }
+.ev-nocode { color: var(--muted); }
+.ev-ins { flex: none; align-self: center; }
+.ev-mark { white-space: nowrap; font-weight: 600; } .ev-mark .ev-icon { width: auto; margin-left: .15rem; }
+.ev-mark.ev-yes { background: none; color: var(--good); } .ev-mark.ev-no { background: none; color: var(--bad); }
 .ed-suggest { position: absolute; left: 8px; right: 8px; top: 2.2rem; max-height: 14rem; overflow: auto; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 6px; z-index: 5; }
 .ed-suggest div { padding: .3rem .6rem; cursor: pointer; }
 .ed-suggest div.on, .ed-suggest div:hover { background: var(--accent-soft); }
 .ed-hist { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 12px; max-height: 60vh; }
 .ed-hist > div { overflow: auto; }
 .ed-hist-text { white-space: pre-wrap; overflow: auto; margin: 0; font-size: .85rem; }
+/* Fill the screen (24 Nov 2026): on wide screens the report editor and its preview run down to the tab bar. */
+@media (min-width: 1101px) { #edSrc { min-height: calc(100dvh - var(--tabbar-space) - 240px); } .prr-doc { max-height: calc(100dvh - var(--tabbar-space) - 240px); } }
 @media (max-width: 1100px) { .ed-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ed-side { grid-column: 1 / -1; order: -1; position: static; } }
 @media (max-width: 760px) { .ed-grid { grid-template-columns: minmax(0, 1fr); } #edSrc { min-height: 45vh; } .ed-hist { grid-template-columns: 1fr; } .prr-doc { max-height: none; } }
 

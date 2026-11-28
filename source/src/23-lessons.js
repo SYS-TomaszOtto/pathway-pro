@@ -29,7 +29,7 @@ var LESSONS = [
   { title: 'Reports and feedback', learn: ['Headings the checks can read', 'Listing evidence in your report', 'Answering your mentor'], steps: [
     { title: 'Write your report', art: 'report', text: 'Press Start on the Reports page to write it here, checked as you type, or write it in Word in the Reports folder (the tool reads Word files and never changes them).', key: 'Make Word gives your mentor a copy to comment on.' },
     { title: 'A heading per section', art: 'report', text: () => `Start each section with the ${lw.item()} id and a dash, for example 2b – Contribute to the design. The checks use these headings to find each section.` },
-    { title: 'List your evidence', art: 'file', text: 'Under each heading add a line such as Evidence: CO-14, DD-03, and write about each file it lists. The Reports page flags codes you list but never write about.' },
+    { title: 'List your evidence', art: 'file', text: 'Under each heading the line Evidence: CO-14, DD-03 fills itself from what you mapped. Write about each file it lists: the list beside the editor shows ✓ green once you have, ✗ red until then.' },
     { title: "Your mentor's comments", art: 'bubble', text: 'Your mentor comments in the Word file as usual. The Feedback page lists every comment and suggested change under its section.' },
     { title: 'Answer and send back', art: 'bubble', text: 'Write what you changed, mark each comment Done or Won\'t change, then export the Response to feedback table for your mentor.', key: 'Every comment gets an answer, even when you change nothing.' },
   ] },

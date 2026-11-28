@@ -39,7 +39,8 @@ VIEWS.reports = async () => {
             return `<tr><td><b>${subLink(s.id)}</b></td><td class="small">${esc(s.heading)}</td>
               <td>${over ? '<span class="small muted">counted from the report in Pathway Pro</span>' : issues.some((i) => i[0] !== 'info') || s.state !== 'draft' ? stateChip(s.state) : chip('ready', 'good')}</td><td class="right">${s.words}</td>
               <td class="small">${s.listed.map(codeLink).join(' ') || '<span class="muted">–</span>'}</td>
-              <td class="small">${s.discussed.map(codeLink).join(' ') || '<span class="muted">–</span>'}</td>
+              <td class="small">${(() => { const exp = mappedCodes(s.id), said = s.mentioned || s.discussed, n = exp.filter((c) => said.includes(c)).length;
+                return (exp.length ? `<span class="${n === exp.length ? 'good' : 'part'}" title="mapped items written about">${n === exp.length ? '✓' : '!'} ${n} of ${exp.length}</span> ` : '') + (said.map(codeLink).join(' ') || '<span class="muted">–</span>'); })()}</td>
               <td>${issues.map(([lv, msg]) => `<div class="issue ${lv}">${linkify(msg)}</div>`).join('') || '<span class="good small">✓</span>'}</td></tr>`;
           }).join('')}</tbody></table></div>` : `<p class="muted">No ${LABEL.item} headings found (a heading looks like "2b – Contribute to the design…").</p>`}</div>`;
     }).join('') : emptyState('report', `No reports yet.${canEdit() ? ' Press <b>Start</b> above to write one here, or <b>New Word PRR from template</b> for Word.' : ''}`)}
@@ -55,7 +56,8 @@ const PRR_HELP = `<h2>Writing a PRR the tool can check</h2>
   <ol>
     <li>Start each ${LABEL.item} with a heading line such as <b>2b – Contribute to the design and development of engineering solutions</b> (number, letter, dash, then any text). Use Word's Heading style if you like; it is not required.</li>
     <li>Under it, list the evidence on one line: <b>Evidence: CO-14, DD-00 to DD-05</b>.</li>
-    <li>Before you write about a piece of evidence, put its code in curly brackets, for example <b>{CO-14}</b>, then write about it (&ldquo;I checked the…&rdquo;). The write-up runs until the next tag or heading.</li>
+    <li>Before you write about a piece of evidence, put its code in curly brackets, for example <b>{CO-14}</b>, then write about it (&ldquo;I checked the…&rdquo;). The write-up runs until the next tag or heading. Mentioning CO-14 in a sentence also counts as writing about it.</li>
+    <li>In a report written in Pathway Pro the Evidence line fills itself from the Evidence page, and the side panel lists each item: ✓ green once you have written about it, ✗ red until then, ! amber if it is on the line but not mapped there.</li>
     <li>Your mentor comments in Word as normal (Review → New Comment, or Track Changes). The tool lists every comment under the right ${LABEL.item}.</li>
   </ol>
   <p class="small muted">The checks: evidence listed but not written about, written about but not listed, codes that are not in your Evidence folder, very short write-ups, and evidence not yet mapped to that ${LABEL.item}.</p>`;

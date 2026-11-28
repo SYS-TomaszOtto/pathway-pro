@@ -72,7 +72,7 @@ function walkthroughHtml() {
       'a card for each one under the file, and the file no longer counts as “not mapped”.')}
     ${step(`Check ${esc(LABEL.attr)} for gaps`, `<p>Open <b>${esc(LABEL.attr)}</b>. Each ${LABEL.item} needs ${P() ? goal() : 3} pieces of evidence at each level. Plan what to collect next.</p>`,
       `a bar per ${LABEL.item}. <b>Home</b> lists the biggest gaps under <b>Next steps</b>.`)}
-    ${step('Write your report', `<p>On <b>Reports</b>, press <b>Start</b> for an attribute to write it in Pathway Pro (or <b>New Word PRR from template…</b> for a Word file in <b>${esc(FOLDERS.prr)}</b>). Under each heading such as <b>2b – …</b>, add a line like <b>Evidence: CO-00, CA-03</b>. Put <b>{CO-00}</b> before you write about that file.</p>`,
+    ${step('Write your report', `<p>On <b>Reports</b>, press <b>Start</b> for an attribute to write it in Pathway Pro (or <b>New Word PRR from template…</b> for a Word file in <b>${esc(FOLDERS.prr)}</b>). Under each heading such as <b>2b – …</b>, the line <b>Evidence: CO-00, CA-03</b> fills itself from what you mapped (in a Word file you type it). Put <b>{CO-00}</b> before you write about that file; the list beside the editor turns it from ✗ red to ✓ green.</p>`,
       'the file listed on <b>Reports</b> with its sections.')}
     ${step('Run the Reports checks', '<p>Save the Word file, then press <b>Re-read Word files</b> on <b>Reports</b>. Fix what it flags in Word and check again.</p>',
       'warnings such as evidence listed but not written about, codes that do not exist, or very short write-ups.')}
