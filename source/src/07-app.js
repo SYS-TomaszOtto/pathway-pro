@@ -36,11 +36,13 @@ const ACTIVE_TAB = { edit: 'reports', lesson: 'help', framework: 'settings', ite
 function renderHeader(active) {
   const who = S.data ? (isMentor() ? `Mentor: ${esc(S.data.name)} · apprentice: ${esc((P() && P().name) || S.data.apprentice || '?')}` : esc(S.data.name)) : '';
   const openFb = S.data && P() ? feedbackItems().filter((f) => f.status === 'open').length : 0;
-  $('#top').innerHTML = `<div class="bar">
-    <a class="brand" href="#${S.data && P() && P().mode === 'cpd' ? 'cpd' : 'home'}">${LOGO_SVG}Pathway Pro<small>${who}</small></a>
+  let bar = $('#topBar');
+  if (!bar) { bar = document.createElement('div'); bar.className = 'bar'; bar.id = 'topBar'; $('#top').prepend(bar); }
+  bar.innerHTML = `<a class="brand" href="#${S.data && P() && P().mode === 'cpd' ? 'cpd' : 'home'}">${LOGO_SVG}Pathway Pro<small>${who}</small></a>
     <div class="top-right">${S.data ? `<button id="tourBtn" class="small" title="A short guided tour of this tool">Show me around</button>
       <button id="undoBtn" class="small" title="Undo the last change (Ctrl+Z)" ${UNDO.stack.length ? '' : 'hidden'}>↶ Undo</button><button id="redoBtn" class="small" title="Redo (Ctrl+Y)" ${UNDO.redo.length ? '' : 'hidden'}>Redo</button>
-      <span id="saveState" class="save-state">${S.dirty ? 'Saving…' : isMentor() || S.data.saved ? 'Saved' : ''}</span>` : ''}</div></div>`;
+      <span id="saveState" class="save-state">${S.dirty ? 'Saving…' : isMentor() || S.data.saved ? 'Saved' : ''}</span>` : ''}</div>`;
+  if (typeof mountLookPicker === 'function') mountLookPicker(bar.querySelector('.top-right'));
   renderTabbar(active, openFb);
   if (S.demo) demoBanner();
   if (S.data) bindSearch();

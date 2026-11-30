@@ -36,6 +36,4 @@
 [data-style=journal] .bar-meter > span { border-radius: 0; background: var(--ink); }
 [data-style=journal] .bar-meter.good > span { background: var(--good); }
 /* tab bar: small caps, the active tab is an ink label with a 2px ink underline */
-[data-style=journal] .tabbar [role=tab] { border-top: 0; font-size: .88rem; }
-[data-style=journal] .tabbar [role=tab].active .tab-label { text-decoration: underline 2px; text-underline-offset: 4px; }
-[data-style=journal] .tabbar [role=tab]:hover { background: transparent; color: var(--ink); }
+/* the bottom bar and its tabs are drawn by the Tactile Kit dock (tactile.css + tactile-bridge.css) */

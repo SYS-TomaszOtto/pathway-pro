@@ -55,7 +55,9 @@ function fitTabbar() {
     document.documentElement.style.removeProperty('--tabbar-space');
     return;
   }
-  document.documentElement.style.setProperty('--tabbar-space', nav.offsetHeight + 'px');
+  // The kit floats the bar 8px above the bottom edge (plus the safe area): the page clears all of it.
+  const space = Math.ceil(document.documentElement.clientHeight - nav.getBoundingClientRect().top);
+  document.documentElement.style.setProperty('--tabbar-space', Math.max(nav.offsetHeight, space) + 'px');
   positionMoreSheet();
 }
 
@@ -88,6 +90,20 @@ function dockPageControls() {
   fitTabbar();
 }
 
+// The tab row is the Tactile Kit's tabs (pill, Neon rail and pet, Paper scribble, Journal ink): the kit tags the fixed
+// #tabbar as its dock host. The row is only rebuilt when the set of tabs changes, so the pet can hop between tabs; on
+// other renders only the active state, counts and the dock row (search, page controls, Style button) are refreshed.
+let tabbarSig = '', tabbarKitActive = '';
+function tabbarKitInit(row, sel) {
+  if (!window.TactileKit) return;
+  tabbarKitActive = sel;
+  try {
+    // panels: one empty slot per tab, so the kit never toggles classes on page elements that share a tab's id.
+    window.TactileKit.init({ tabs: row, panels: $$('[data-tactile-tab]', row).map(() => null), header: 'header.top',
+      onTabChange: (i, id) => { tabbarKitActive = id; } });
+    if (typeof applyLook === 'function') applyLook();   // keep Pathway Pro's own data-motion contract
+  } catch (_) { /* the bar still works as plain links */ }
+}
 function renderTabbar(active, openFb = 0) {
   const nav = $('#tabbar'), sheet = $('#moreSheet');
   if (!nav || !sheet) return;
@@ -98,7 +114,7 @@ function renderTabbar(active, openFb = 0) {
   tabbarRefocus = false;
   closeMoreSheet(false);
   if (!S.data || !tabsFor().length) {
-    nav.innerHTML = ''; sheet.innerHTML = ''; nav.hidden = true;
+    nav.innerHTML = ''; sheet.innerHTML = ''; nav.hidden = true; tabbarSig = '';
     document.body.classList.remove('has-tabbar');
     fitTabbar();
     return;
@@ -107,20 +123,41 @@ function renderTabbar(active, openFb = 0) {
   const inMore = more.some((t) => t[0] === active);
   const count = (id) => (id === 'feedback' && openFb ? `<span class="count" title="open comments"><span class="sr-only">, </span>${openFb}<span class="sr-only"> open</span></span>` : '');
   const anyActive = bar.some((t) => t[0] === active) || inMore;
-  const tab = ([id, name], i) => {
-    const on = active === id || (!anyActive && i === 0);
-    return `<a role="tab" href="#${id}" data-tab="${id}" class="${active === id ? 'active' : ''}" aria-selected="${active === id}"${active === id ? ' aria-current="page"' : ''} tabindex="${on ? 0 : -1}" title="${esc(name)}">${tabIcon(id)}<span class="tab-label">${esc(name)}</span>${count(id)}</a>`;
-  };
+  const sel = anyActive ? (inMore ? 'more' : active) : bar[0][0];
+  const tab = ([id, name]) => `<a role="tab" href="#${id}" data-tab="${id}" data-tactile-tab="${id}" title="${esc(name)}">${tabIcon(id)}<span class="tab-label">${esc(name)}</span></a>`;
   nav.hidden = false;
-  nav.innerHTML = `<div class="tabbar-dock" id="dock"><div class="search-wrap"><input id="search" type="search" placeholder="Search (Ctrl+K)" autocomplete="off" aria-keyshortcuts="Control+K" aria-label="Search" value="${esc(prevSearch)}"><kbd class="kbd-hint" aria-hidden="true">Ctrl K</kbd><div id="searchResults" hidden></div></div><div class="dock-filters" id="dockFilters"></div></div><div class="tabbar-in" role="tablist" aria-label="Main pages" aria-orientation="horizontal">${bar.map(tab).join('')}${more.length
-    ? `<button type="button" role="tab" id="moreBtn" class="${inMore ? 'active' : ''}" aria-selected="${inMore}" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet" tabindex="${inMore ? 0 : -1}">${tabIcon('more')}<span class="tab-label">More</span>${inMore ? `<span class="sr-only">, now on ${esc(more.find((t) => t[0] === active)[1])}</span>` : ''}${more.some((t) => t[0] === 'feedback') ? count('feedback') : ''}</button>`
-    : ''}</div>`;
+  const sig = JSON.stringify([bar, more.length]);
+  const rebuilt = sig !== tabbarSig || !$('.tabbar-in', nav);
+  if (rebuilt) {
+    tabbarSig = sig;
+    nav.innerHTML = `<div class="tabbar-in tactile-tabs" role="tablist" aria-label="Main pages" aria-orientation="horizontal">${bar.map(tab).join('')}${more.length
+      ? `<button type="button" role="tab" id="moreBtn" data-tactile-tab="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet">${tabIcon('more')}<span class="tab-label">More</span><span class="sr-only more-now"></span></button>`
+      : ''}</div><div class="tabbar-dock" id="dock"></div>`;
+  }
+  // Active state, tab stops and the feedback count, on the kept row.
+  for (const t of $$('.tabbar-in [role=tab]', nav)) {
+    const id = t.dataset.tactileTab, on = id === sel;
+    t.classList.toggle('active', on && (id !== 'more' || inMore));
+    t.setAttribute('aria-selected', String(on));
+    if (on && id !== 'more') t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    t.tabIndex = on ? 0 : -1;
+    for (const old of $$(':scope > .count', t)) old.remove();
+    const c = id === 'more' ? (more.some((x) => x[0] === 'feedback') ? count('feedback') : '') : count(id);
+    if (c) t.insertAdjacentHTML('beforeend', c);
+  }
+  const now = $('.more-now', nav);
+  if (now) now.textContent = inMore ? ', now on ' + more.find((t) => t[0] === active)[1] : '';
+  $('#dock', nav).innerHTML = `<div class="search-wrap"><input id="search" type="search" placeholder="Search (Ctrl+K)" autocomplete="off" aria-keyshortcuts="Control+K" aria-label="Search" value="${esc(prevSearch)}"><kbd class="kbd-hint" aria-hidden="true">Ctrl K</kbd><div id="searchResults" hidden></div></div><div class="dock-filters" id="dockFilters"></div>`;
+  // The Style button (Tactile Kit popover: style, light/OLED dark, accent, motion, sound) sits at the end of the dock row.
+  if (typeof ensureLookPickerBtn === 'function') $('#dock', nav).append(ensureLookPickerBtn());
   sheet.innerHTML = more.length ? `<h2 id="moreTitle">More pages</h2><ul>${more.map(([id, name]) => `<li><a href="#${id}" data-tab="${id}" class="${active === id ? 'active' : ''}"${active === id ? ' aria-current="page"' : ''}>${tabIcon(id)}<span>${esc(name)}</span>${count(id)}</a></li>`).join('')}</ul>${lookQuickHtml()}` : '';
   document.body.classList.add('has-tabbar');
   if (window.ResizeObserver && !tabbarObserver) {
     tabbarObserver = new ResizeObserver(fitTabbar);
     tabbarObserver.observe(nav);
   }
+  if (rebuilt) tabbarKitInit($('.tabbar-in', nav), sel);
+  else if (window.TactileKit && tabbarKitActive !== sel) { try { window.TactileKit.activateTab(sel); } catch (_) {} tabbarKitActive = sel; }
   fitTabbar();
   if (hadFocus) { const t = $('[role=tab][tabindex="0"]', nav); if (t) t.focus({ preventScroll: true }); }
 }
@@ -152,10 +189,15 @@ function closeMoreSheet(refocus = true) {
   if (btn) { btn.setAttribute('aria-expanded', 'false'); if (refocus) btn.focus({ preventScroll: true }); }
 }
 
+// "More" opens the sheet. It is handled on the way down, so the kit never moves the pill or pet to it on a click.
+document.addEventListener('click', (e) => {
+  if (!(e.target.closest && e.target.closest('#moreBtn'))) return;
+  e.stopPropagation();
+  if (moreSheetOpen()) closeMoreSheet(); else openMoreSheet();
+}, true);
 document.addEventListener('click', (e) => {
   const t = e.target.closest ? e.target : null;
   if (!t) return;
-  if (t.closest('#moreBtn')) { if (moreSheetOpen()) closeMoreSheet(); else openMoreSheet(); return; }
   if (t.closest('#tabbar a[role=tab]')) { tabbarRefocus = true; return; }
   const link = t.closest('#moreSheet a');
   if (link) {
@@ -168,6 +210,7 @@ document.addEventListener('click', (e) => {
   if (moreSheetOpen() && !t.closest('#moreSheet')) closeMoreSheet(false);
 });
 
+// Captured, so the kit's own arrow keys (which move the pill without opening the page) never run on the bar.
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && moreSheetOpen()) { e.preventDefault(); e.stopPropagation(); closeMoreSheet(); return; }
   const tab = e.target.closest && e.target.closest('#tabbar [role=tab]');
@@ -179,10 +222,10 @@ document.addEventListener('keydown', (e) => {
     else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
     else if (e.key === 'Home') j = 0;
     else if (e.key === 'End') j = tabs.length - 1;
-    else if (e.key === ' ' && tab.tagName === 'A') { e.preventDefault(); tab.click(); return; }
-    else if (e.key === 'ArrowUp' && tab.id === 'moreBtn') { e.preventDefault(); openMoreSheet(); return; }
+    else if (e.key === ' ' && tab.tagName === 'A') { e.preventDefault(); e.stopPropagation(); tab.click(); return; }
+    else if (e.key === 'ArrowUp' && tab.id === 'moreBtn') { e.preventDefault(); e.stopPropagation(); openMoreSheet(); return; }
     if (j < 0) return;
-    e.preventDefault();
+    e.preventDefault(); e.stopPropagation();
     tabs.forEach((t, k) => { t.tabIndex = k === j ? 0 : -1; });
     tabs[j].focus();
     return;
@@ -195,7 +238,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     links[j].focus();
   }
-});
+}, true);
 
 // Tabbing out of the sheet closes it (it is not modal), unless focus went back to the More button.
 document.addEventListener('focusout', (e) => {

@@ -1,0 +1,30 @@
+/* ---------- Glass style: visionOS frosted spatial glass panels, soft specular rims, rounded pill controls.
+   Uses only tokens from style.css and tactile.css (no raw colours outside :root). ---------- */
+[data-style=glass] :is(.card, .kpi, .fb, .mitem, dialog, .more-sheet, .tour-pop, #searchResults, .banner) {
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+[data-style=glass] :is(button, .btn, input, select, textarea) {
+  border-radius: var(--radius-btn);
+  border-color: var(--control-line);
+}
+[data-style=glass] header.top {
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid var(--card-line);
+}
+[data-style=glass] .chip {
+  background: var(--soft);
+  border: 1px solid var(--pill-line);
+  color: var(--pill-ink);
+  border-radius: var(--radius-pill);
+}
+[data-style=glass] .chip.good { background: var(--good-soft); color: var(--good); border-color: var(--good); }
+[data-style=glass] .chip.part { background: var(--part-soft); color: var(--part); border-color: var(--part); }
+[data-style=glass] .chip.bad { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+[data-style=glass] .chip.accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+[data-style=glass] .keypoint { border: 1px solid var(--keypoint-line); border-left-width: 3px; border-radius: var(--radius); }
+/* the bottom bar and its tabs are drawn by the Tactile Kit dock (tactile.css + tactile-bridge.css) */

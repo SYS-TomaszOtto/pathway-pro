@@ -154,7 +154,7 @@ VIEWS.print = async () => {
       <h3>Ready to submit?</h3>
       <ul class="list-plain ready-list">${ready.map((r) => `<li><span aria-hidden="true">${r.ok ? '✓' : '✗'}</span> <span class="sr-only">${r.ok ? 'Done: ' : 'Not yet: '}</span>${esc(r.text)}</li>`).join('')}</ul>
       <h3>${esc(LABEL.attr)}: evidence at each level (goal ${goal()})</h3>
-      <table class="sum-table" data-cards="off"><thead><tr><th scope="col">${esc(LABEL.item)}</th><th scope="col">Description</th>${levelHead}<th scope="col">Report</th><th scope="col">Open comments</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="${esc(LABEL.attr)} table"><table class="sum-table" data-cards="off"><thead><tr><th scope="col">${esc(LABEL.item)}</th><th scope="col">Description</th>${levelHead}<th scope="col">Report</th><th scope="col">Open comments</th></tr></thead><tbody>${rows}</tbody></table></div>
       ${actions.length ? `<h3>Open actions</h3><ul class="list-plain">${actions.slice(0, 15).map((a) => `<li>${a.due ? esc(fmtDate(a.due)) + ': ' : ''}${esc(a.text)}</li>`).join('')}</ul>` : ''}
     </div>`;
 };

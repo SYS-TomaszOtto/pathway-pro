@@ -1,0 +1,2352 @@
+/* ============================================================================
+   TACTILE KIT — 7-Style Tactile Design System (Zero Dependencies)
+   Extracted faithfully from motion-demo.html (v2).
+   Styles: basic | clear | paper | journal | neon | terminal | glass
+   Modes:  data-mode="system|light|dark" + data-resolved-mode="light|dark"
+   Motion: data-motion="full|subtle|off"
+   ============================================================================ */
+
+@property --beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ============================================================================
+   1. DESIGN TOKENS & 7 × 2 THEME MATRIX
+   ============================================================================ */
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --hand-font: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Marker Felt", "Comic Neue", "Comic Sans MS", cursive;
+
+  --heading-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+
+  --status-ok: #10b981;
+  --status-warn: #f59e0b;
+  --status-info: #38bdf8;
+  --status-ok-text: #047857;
+  --status-warn-text: #b45309;
+
+  --dock-height: 76px;
+
+  /* Default fallback tokens: Basic × Light */
+  --bg: #e9edf2;
+  --bg-subtle: #dfe4eb;
+  --surface: #ffffff;
+  --surface-2: #f3f5f8;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --header-glass: rgba(240, 243, 247, 0.8);
+  --border: #cfd6df;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-soft: #526071;
+  --accent: #2563eb;
+  --accent-2: #38bdf8;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --accent-text: #ffffff;
+  --pill-bg: rgba(37, 99, 235, 0.13);
+  --pill-glow: rgba(37, 99, 235, 0.34);
+  --pill-text: #1d4ed8;
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+    0 1px 1px rgba(15, 23, 42, 0.06),
+    0 8px 20px -14px rgba(15, 23, 42, 0.35);
+  --shadow-dock: inset 1px 1px 0 rgba(255, 255, 255, 0.85), 0 12px 32px -8px rgba(15, 23, 42, 0.16), 0 0 0 1px var(--border);
+  --glow-color: rgba(37, 99, 235, 0.16);
+  --glow-color-2: rgba(56, 189, 248, 0.14);
+  --glow-border: rgba(37, 99, 235, 0.45);
+}
+
+/* Dark mode accessible status text */
+html[data-resolved-mode="dark"],
+html[data-mode="dark"] {
+  --status-ok-text: #34d399;
+  --status-warn-text: #fbbf24;
+}
+
+/* --- BASIC × OLED DARK --- */
+html[data-style="basic"]:is([data-resolved-mode="dark"], [data-mode="dark"]) {
+  --bg: #000000;
+  --bg-subtle: #090b0e;
+  --surface: #0c0f14;
+  --surface-2: #080a0e;
+  --surface-elevated: #121720;
+  --surface-glass: rgba(12, 15, 20, 0.88);
+  --header-glass: rgba(0, 0, 0, 0.72);
+  --border: #1e2530;
+  --border-strong: #334155;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-soft: #8896ab;
+  --accent: #3b82f6;
+  --accent-2: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-text: #ffffff;
+  --pill-bg: rgba(59, 130, 246, 0.2);
+  --pill-glow: rgba(59, 130, 246, 0.45);
+  --pill-text: #93c5fd;
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 1px 1px rgba(0, 0, 0, 0.6),
+    0 12px 26px -14px rgba(0, 0, 0, 0.95);
+  --shadow-dock: inset 1px 1px 0 rgba(255, 255, 255, 0.08), 0 14px 36px -6px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--border);
+}
+
+/* --- CLEAR × LIGHT (ACCESSIBILITY-FIRST, HIGH-CONTRAST) --- */
+html[data-style="clear"]:is([data-resolved-mode="light"], [data-mode="light"]) {
+  --bg: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.96);
+  --header-glass: rgba(255, 255, 255, 0.92);
+  --border: #94a3b8;
+  --border-strong: #1e293b;
+  --text: #020617;
+  --text-muted: #1e293b;
+  --text-soft: #334155;
+  --accent: #1d4ed8;
+  --accent-2: #1d4ed8;
+  --accent-soft: rgba(29, 78, 216, 0.14);
+  --accent-text: #ffffff;
+  --pill-bg: rgba(29, 78, 216, 0.16);
+  --pill-glow: rgba(29, 78, 216, 0.25);
+  --pill-text: #1e3a8a;
+  --shadow-card: none;
+  --shadow-dock: 0 8px 24px -6px rgba(2, 6, 23, 0.22), 0 0 0 2px var(--border-strong);
+}
+
+/* --- CLEAR × OLED DARK --- */
+html[data-style="clear"]:is([data-resolved-mode="dark"], [data-mode="dark"]) {
+  --bg: #000000;
+  --bg-subtle: #0a0f18;
+  --surface: #0b1019;
+  --surface-2: #0b1019;
+  --surface-elevated: #111827;
+  --surface-glass: rgba(11, 16, 25, 0.96);
+  --header-glass: rgba(0, 0, 0, 0.9);
+  --border: #64748b;
+  --border-strong: #cbd5e1;
+  --text: #ffffff;
+  --text-muted: #e2e8f0;
+  --text-soft: #cbd5e1;
+  --accent: #60a5fa;
+  --accent-2: #93c5fd;
+  --accent-soft: rgba(96, 165, 250, 0.22);
+  --accent-text: #020617;
+  --pill-bg: rgba(96, 165, 250, 0.24);
+  --pill-glow: rgba(96, 165, 250, 0.32);
+  --pill-text: #ffffff;
+  --shadow-card: none;
+  --shadow-dock: 0 12px 32px rgba(0, 0, 0, 0.95), 0 0 0 2px var(--border-strong);
+}
+
+/* --- PAPER × LIGHT --- */
+html[data-style="paper"]:is([data-resolved-mode="light"], [data-mode="light"]) {
+  --bg: #f4efe6;
+  --bg-subtle: #ebe4d7;
+  --surface: #fdfbf7;
+  --surface-2: #fdfbf7;
+  --surface-elevated: #fffdf9;
+  --surface-glass: rgba(253, 251, 247, 0.94);
+  --header-glass: rgba(244, 239, 230, 0.82);
+  --border: #d4c6b0;
+  --border-strong: #8d7b64;
+  --text: #27211b;
+  --text-muted: #54483c;
+  --text-soft: #6b5d4f;
+  --accent: #b84d28;
+  --accent-2: #d97706;
+  --accent-soft: rgba(184, 77, 40, 0.12);
+  --accent-text: #fffdf9;
+  --pill-bg: rgba(184, 77, 40, 0.15);
+  --pill-glow: rgba(184, 77, 40, 0.34);
+  --pill-text: #963b1b;
+  --shadow-card: 3px 3px 0 rgba(112, 95, 75, 0.24);
+  --shadow-paper-hover: 5px 5px 0 rgba(112, 95, 75, 0.34), 0 12px 24px -10px rgba(68, 48, 28, 0.18);
+  --shadow-dock: 3px 3px 0 rgba(112, 95, 75, 0.28), 0 12px 28px -8px rgba(68, 48, 28, 0.18), 0 0 0 1.5px var(--border-strong);
+}
+
+/* --- PAPER × OLED DARK (CHARCOAL SKETCHBOOK) --- */
+html[data-style="paper"]:is([data-resolved-mode="dark"], [data-mode="dark"]) {
+  --bg: #0c0b09;
+  --bg-subtle: #14120f;
+  --surface: #171411;
+  --surface-2: #171411;
+  --surface-elevated: #1e1a16;
+  --surface-glass: rgba(23, 20, 17, 0.94);
+  --header-glass: rgba(12, 11, 9, 0.8);
+  --border: #3a3228;
+  --border-strong: #665848;
+  --text: #f3ece1;
+  --text-muted: #c2b4a3;
+  --text-soft: #a39482;
+  --accent: #e07a52;
+  --accent-2: #f59e0b;
+  --accent-soft: rgba(224, 122, 82, 0.18);
+  --accent-text: #120e0b;
+  --pill-bg: rgba(224, 122, 82, 0.2);
+  --pill-glow: rgba(224, 122, 82, 0.42);
+  --pill-text: #f8b496;
+  --shadow-card: 3px 3px 0 rgba(102, 88, 72, 0.32);
+  --shadow-paper-hover: 5px 5px 0 rgba(224, 122, 82, 0.32), 0 14px 28px -10px rgba(0, 0, 0, 0.78);
+  --shadow-dock: 3px 3px 0 rgba(102, 88, 72, 0.36), 0 16px 36px -6px rgba(0, 0, 0, 0.9), 0 0 0 1.5px var(--border-strong);
+}
+
+/* --- JOURNAL × LIGHT (EDITORIAL BROADSHEET) --- */
+html[data-style="journal"]:is([data-resolved-mode="light"], [data-mode="light"]) {
+  --bg: #faf9f5;
+  --bg-subtle: #f2f0e9;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(250, 249, 245, 0.92);
+  --header-glass: rgba(250, 249, 245, 0.84);
+  --border: #d8d4ca;
+  --border-strong: #a8a296;
+  --text: #1c1917;
+  --text-muted: #44403c;
+  --text-soft: #5e5853;
+  --accent: #8b2635;
+  --accent-2: #a33b49;
+  --accent-soft: rgba(139, 38, 53, 0.1);
+  --accent-text: #ffffff;
+  --pill-bg: rgba(139, 38, 53, 0.1);
+  --pill-glow: rgba(139, 38, 53, 0.22);
+  --pill-text: #741e2b;
+  --shadow-card: 0 1px 0 rgba(28, 25, 23, 0.05);
+  --shadow-dock: 0 10px 28px -8px rgba(28, 25, 23, 0.16), 0 0 0 1px var(--border);
+}
+
+/* --- JOURNAL × MIDNIGHT NAVY DARK --- */
+html[data-style="journal"]:is([data-resolved-mode="dark"], [data-mode="dark"]) {
+  --bg: #0b1120;
+  --bg-subtle: #0f172a;
+  --surface: #111c33;
+  --surface-2: #111c33;
+  --surface-elevated: #162442;
+  --surface-glass: rgba(17, 28, 51, 0.92);
+  --header-glass: rgba(11, 17, 32, 0.84);
+  --border: #223254;
+  --border-strong: #39507f;
+  --text: #f3f0e8;
+  --text-muted: #c2cadb;
+  --text-soft: #8a99b8;
+  --accent: #e2b76e;
+  --accent-2: #f0cf91;
+  --accent-soft: rgba(226, 183, 110, 0.14);
+  --accent-text: #0b1120;
+  --pill-bg: rgba(226, 183, 110, 0.15);
+  --pill-glow: rgba(226, 183, 110, 0.28);
+  --pill-text: #f5d89f;
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.35);
+  --shadow-dock: 0 14px 36px -6px rgba(4, 8, 18, 0.85), 0 0 0 1px var(--border);
+}
+
+/* --- NEON × LIGHT --- */
+html[data-style="neon"]:is([data-resolved-mode="light"], [data-mode="light"]) {
+  --bg: #f3f5ff;
+  --bg-subtle: #e9ecff;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --header-glass: rgba(243, 245, 255, 0.74);
+  --border: #d9defa;
+  --border-strong: #b4bef7;
+  --text: #101228;
+  --text-muted: #4b5078;
+  --text-soft: #585e8a;
+  --accent: #7c3aed;
+  --accent-2: #06b6d4;
+  --accent-soft: rgba(124, 58, 237, 0.11);
+  --accent-text: #ffffff;
+  --pill-bg: linear-gradient(135deg, rgba(124, 58, 237, 0.17), rgba(6, 182, 212, 0.17));
+  --pill-glow: rgba(124, 58, 237, 0.42);
+  --pill-text: #5b21b6;
+  --shadow-card: 0 2px 10px -2px rgba(79, 70, 229, 0.08);
+  --shadow-dock: 0 14px 36px -8px rgba(79, 70, 229, 0.2), 0 0 0 1px var(--border);
+  --glow-color: rgba(124, 58, 237, 0.14);
+  --glow-color-2: rgba(6, 182, 212, 0.12);
+  --glow-border: rgba(124, 58, 237, 0.55);
+}
+
+/* --- NEON × OLED DARK --- */
+html[data-style="neon"]:is([data-resolved-mode="dark"], [data-mode="dark"]) {
+  --bg: #000000;
+  --bg-subtle: #06070d;
+  --surface: #090b12;
+  --surface-2: #090b12;
+  --surface-elevated: #0f1320;
+  --surface-glass: rgba(9, 11, 18, 0.86);
+  --header-glass: rgba(0, 0, 0, 0.72);
+  --border: #1b2036;
+  --border-strong: #2e385c;
+  --text: #eef2ff;
+  --text-muted: #98a2c8;
+  --text-soft: #8994bd;
+  --accent: #22d3ee;
+  --accent-2: #a855f7;
+  --accent-soft: rgba(34, 211, 238, 0.14);
+  --accent-text: #041016;
+  --pill-bg: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(168, 85, 247, 0.22));
+  --pill-glow: rgba(34, 211, 238, 0.52);
+  --pill-text: #67e8f9;
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.65);
+  --shadow-dock: 0 16px 40px -6px rgba(0, 0, 0, 0.92), 0 0 0 1px var(--border), 0 0 24px -8px rgba(34, 211, 238, 0.22);
+  --glow-color: rgba(34, 211, 238, 0.16);
+  --glow-color-2: rgba(168, 85, 247, 0.14);
+  --glow-border: rgba(34, 211, 238, 0.7);
+}
+
+/* --- TERMINAL × SOLARIZED PAPER LIGHT --- */
+html[data-style="terminal"]:is([data-resolved-mode="light"], [data-mode="light"]) {
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --bg: #fdf6e3;
+  --bg-subtle: #f4ecd6;
+  --surface: #fffdf5;
+  --surface-2: #fffdf5;
+  --surface-elevated: #fffdf5;
+  --surface-glass: rgba(253, 246, 227, 0.94);
+  --header-glass: rgba(253, 246, 227, 0.88);
+  --border: #d5cbb0;
+  --border-strong: #15803d;
+  --text: #073642;
+  --text-muted: #2e5945;
+  --text-soft: #586e75;
+  --accent: #15803d;
+  --accent-2: #b45309;
+  --accent-soft: rgba(21, 128, 61, 0.12);
+  --accent-text: #fffdf5;
+  --pill-bg: rgba(21, 128, 61, 0.14);
+  --pill-glow: rgba(21, 128, 61, 0.3);
+  --pill-text: #14532d;
+  --shadow-card: none;
+  --shadow-dock: 0 10px 26px -6px rgba(7, 54, 66, 0.18), 0 0 0 1px var(--border-strong);
+}
+
+/* --- TERMINAL × OLED CRT DARK --- */
+html[data-style="terminal"]:is([data-resolved-mode="dark"], [data-mode="dark"]) {
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --bg: #000000;
+  --bg-subtle: #040905;
+  --surface: #050c07;
+  --surface-2: #050c07;
+  --surface-elevated: #08140b;
+  --surface-glass: rgba(5, 12, 7, 0.94);
+  --header-glass: rgba(0, 0, 0, 0.86);
+  --border: #14361d;
+  --border-strong: #22c55e;
+  --text: #dcfce7;
+  --text-muted: #86efac;
+  --text-soft: #4ade80;
+  --accent: #22c55e;
+  --accent-2: #4ade80;
+  --accent-soft: rgba(34, 197, 94, 0.16);
+  --accent-text: #021206;
+  --pill-bg: rgba(34, 197, 94, 0.18);
+  --pill-glow: rgba(34, 197, 94, 0.55);
+  --pill-text: #4ade80;
+  --shadow-card: none;
+  --shadow-dock: 0 12px 32px rgba(0, 0, 0, 0.95), 0 0 0 1px #22c55e;
+}
+
+/* --- GLASS × LIGHT (VISIONOS SPATIAL GLASS) --- */
+html[data-style="glass"]:is([data-resolved-mode="light"], [data-mode="light"]) {
+  --bg: #dce4f0;
+  --bg-subtle: #e4ebf5;
+  --surface: #f4f7fc;
+  --surface-2: #f4f7fc;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(248, 251, 255, 0.80);
+  --header-glass: rgba(244, 248, 254, 0.80);
+  --border: rgba(15, 23, 42, 0.14);
+  --border-strong: rgba(15, 23, 42, 0.26);
+  --text: #0c1424;
+  --text-muted: #2d3c52;
+  --text-soft: #37465c;
+  --accent: #1d4ed8;
+  --accent-2: #0284c7;
+  --accent-soft: rgba(29, 78, 216, 0.14);
+  --accent-text: #ffffff;
+  --pill-bg: rgba(255, 255, 255, 0.94);
+  --pill-glow: rgba(29, 78, 216, 0.28);
+  --pill-text: #1e3a8a;
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 18px 36px -18px rgba(15, 23, 42, 0.42),
+    0 6px 14px -6px rgba(15, 23, 42, 0.22);
+  --shadow-dock:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 16px 40px -10px rgba(15, 23, 42, 0.24),
+    0 0 0 1px rgba(15, 23, 42, 0.12);
+  --glass-stage-bg: rgba(248, 251, 255, 0.72);
+  --glass-stage-plain: #eef3fa;
+  --glass-stage-border: rgba(255, 255, 255, 0.78);
+  --glass-stage-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+    0 28px 64px -22px rgba(15, 23, 42, 0.24),
+    0 4px 16px -4px rgba(15, 23, 42, 0.10);
+  --glass-room-tint: rgba(56, 189, 248, 0.30);
+}
+
+/* --- GLASS × OLED DARK (VISIONOS SPATIAL GLASS) --- */
+html[data-style="glass"]:is([data-resolved-mode="dark"], [data-mode="dark"]) {
+  --bg: #000000;
+  --bg-subtle: #0b101b;
+  --surface: #101726;
+  --surface-2: #101726;
+  --surface-elevated: #172033;
+  --surface-glass: rgba(14, 20, 34, 0.78);
+  --header-glass: rgba(8, 12, 22, 0.78);
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.26);
+  --text: #f8fafc;
+  --text-muted: #cbd5e1;
+  --text-soft: #bac6d8;
+  --accent: #60a5fa;
+  --accent-2: #38bdf8;
+  --accent-soft: rgba(96, 165, 250, 0.20);
+  --accent-text: #06101f;
+  --pill-bg: rgba(255, 255, 255, 0.18);
+  --pill-glow: rgba(96, 165, 250, 0.42);
+  --pill-text: #ffffff;
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 22px 42px -18px rgba(0, 0, 0, 0.85),
+    0 6px 16px -6px rgba(0, 0, 0, 0.60);
+  --shadow-dock:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 18px 44px -8px rgba(0, 0, 0, 0.90),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
+  --glass-stage-bg: rgba(13, 19, 32, 0.74);
+  --glass-stage-plain: #0e1422;
+  --glass-stage-border: rgba(255, 255, 255, 0.16);
+  --glass-stage-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 32px 72px -20px rgba(0, 0, 0, 0.92),
+    0 6px 20px -6px rgba(0, 0, 0, 0.65);
+  --glass-room-tint: rgba(56, 189, 248, 0.18);
+}
+
+/* ============================================================================
+   2. PER-STYLE SYSTEM FONT PAIRINGS (ZERO EXTERNAL CDNs)
+   ============================================================================ */
+html[data-style="basic"] {
+  --heading-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html[data-style="clear"] {
+  --heading-font: "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif;
+  --body-font: "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif;
+}
+html[data-style="paper"] {
+  --heading-font: "JetBrains Mono", "Courier New", ui-monospace, monospace;
+  --body-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+html[data-style="journal"] {
+  --heading-font: Georgia, Charter, "Times New Roman", serif;
+  --body-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html[data-style="neon"] {
+  --heading-font: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --body-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html[data-style="terminal"] {
+  --heading-font: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --body-font: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+html[data-style="glass"] {
+  --heading-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ============================================================================
+   3. VIEW TRANSITIONS (PER-STYLE WIPES)
+   ============================================================================ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
+
+/* ============================================================================
+   4. BASE SURFACE & ACCESSIBLE FOCUS
+   ============================================================================ */
+.tactile-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html[data-style] body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--body-font, var(--font-sans));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-style] button {
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-style] button:focus-visible,
+html[data-style] input:focus-visible,
+html[data-style] select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   5. FROSTED HEADER + 2px SCROLL HAIRLINE
+   ============================================================================ */
+.tactile-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  transition: background-color 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+html:not([data-motion="off"]):not([data-style="clear"]) .tactile-header.is-scrolled {
+  background: var(--header-glass);
+  backdrop-filter: blur(16px) saturate(1.45);
+  -webkit-backdrop-filter: blur(16px) saturate(1.45);
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.25);
+}
+
+.tactile-header-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2, var(--accent)));
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 200ms ease;
+}
+
+html:not([data-motion="off"]):not([data-style="clear"]) .tactile-header.is-scrolled .tactile-header-progress {
+  opacity: 1;
+}
+
+/* ============================================================================
+   6. CARDS (.tactile-card) — 3D TILT, NEON SPOTLIGHT, STAGGER, RUNNING JOB
+   ============================================================================ */
+.tactile-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+}
+
+.tactile-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  isolation: isolate;
+  --mx: 50%;
+  --my: 50%;
+  --hover-y: 0px;
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  --card-rot: 0deg;
+  --press-x: 0px;
+  --press-y: 0px;
+  transform: perspective(900px) translate3d(var(--press-x), calc(var(--hover-y) + var(--press-y)), 0) rotate(var(--card-rot)) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms ease,
+              box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tactile-card.is-tilting {
+  transition: transform 65ms linear,
+              border-color 180ms ease,
+              box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tactile-card::before,
+.tactile-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.tactile-card::before {
+  z-index: 0;
+  background: radial-gradient(340px circle at var(--mx) var(--my), var(--glow-color), transparent 68%);
+}
+
+.tactile-card::after {
+  z-index: 1;
+  padding: 1.5px;
+  background: radial-gradient(220px circle at var(--mx) var(--my), var(--glow-border), transparent 70%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+}
+
+.tactile-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.tactile-card-kicker {
+  position: relative;
+  font-size: 0.9rem;
+  font-weight: 550;
+  color: var(--text-muted);
+}
+
+/* Fast Staggered Card Reveal */
+@keyframes tactile-card-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985) rotate(var(--card-rot, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(var(--card-rot, 0deg));
+  }
+}
+
+html[data-motion="full"]:not([data-style="clear"]) .tactile-card.is-revealing {
+  animation: tactile-card-reveal 230ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--stagger-index, 0) * 25ms);
+}
+
+/* Status dot + radar pulse */
+.tactile-status-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot-color, var(--status-ok));
+  flex-shrink: 0;
+}
+.tactile-status-dot.warn { --dot-color: var(--status-warn); }
+.tactile-status-dot.info { --dot-color: var(--status-info); }
+.tactile-status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--dot-color, var(--status-ok));
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes tactile-radar-pulse {
+  0%        { transform: scale(1); opacity: 0.62; }
+  75%, 100% { transform: scale(2.6); opacity: 0; }
+}
+html:not([data-motion="off"]):not([data-style="clear"]) .tactile-status-dot::after {
+  animation: tactile-radar-pulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+/* Active / Running Job border per style */
+@keyframes tactile-neon-beam-spin {
+  from { --beam-angle: 0deg; }
+  to   { --beam-angle: 360deg; }
+}
+@keyframes tactile-basic-border-pulse {
+  0%, 100% { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-soft); }
+  50%      { border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--accent-soft); }
+}
+@keyframes tactile-journal-margin-breathe {
+  0%, 100% { box-shadow: inset 4px 0 0 var(--accent); }
+  50%      { box-shadow: inset 4px 0 0 var(--accent), inset 10px 0 16px -8px var(--pill-glow); }
+}
+@keyframes tactile-phosphor-pulse {
+  0%, 100% { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 12px -2px var(--pill-glow); }
+  50%      { border-color: var(--border); box-shadow: 0 0 0 1px var(--border), 0 0 4px -2px var(--pill-glow); }
+}
+
+.tactile-braille-spinner {
+  display: none;
+  font-family: var(--font-mono);
+  margin-right: 4px;
+}
+html[data-style="terminal"] .tactile-card.is-running-job .tactile-braille-spinner {
+  display: inline;
+}
+
+/* ============================================================================
+   7. BUTTONS (.tactile-btn) & PHYSICAL CLICK FEEDBACK
+   ============================================================================ */
+.tactile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  min-height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, transform 90ms ease, box-shadow 80ms ease;
+}
+.tactile-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+html:not([data-motion="off"]):not([data-style="clear"]) button:active {
+  transform: scale(0.97);
+}
+
+/* 3D Keycap Ledge (Paper, Neon, Terminal in Full motion) */
+html[data-style="paper"][data-motion="full"] .tactile-btn {
+  box-shadow: 0 3px 0 var(--border-strong), 0 4px 8px -2px rgba(68, 48, 28, 0.14);
+}
+html[data-style="neon"][data-motion="full"] .tactile-btn {
+  box-shadow: 0 3px 0 var(--accent), 0 4px 14px -4px var(--pill-glow);
+}
+html[data-style="terminal"][data-motion="full"] .tactile-btn {
+  box-shadow: 0 3px 0 var(--accent);
+}
+html:is([data-style="paper"], [data-style="neon"], [data-style="terminal"])[data-motion="full"] .tactile-btn:active {
+  transform: translate3d(0, 3px, 0) scale(0.985);
+  box-shadow: 0 0 0 transparent;
+}
+html[data-motion="subtle"]:not([data-style="clear"]) .tactile-btn {
+  box-shadow: 0 1.5px 0 var(--border-strong);
+}
+html[data-motion="subtle"]:not([data-style="clear"]) .tactile-btn:active {
+  transform: translate3d(0, 1.5px, 0) scale(0.99);
+  box-shadow: 0 0 0 transparent;
+}
+
+@keyframes tactile-btn-rebound {
+  0%   { transform: translate3d(0, 3px, 0) scale(0.95); }
+  48%  { transform: translate3d(0, -1.5px, 0) scale(1.035); }
+  78%  { transform: translate3d(0, 0.5px, 0) scale(0.992); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes tactile-btn-rebound-subtle {
+  0%   { transform: scale(0.98); }
+  60%  { transform: scale(1.008); }
+  100% { transform: scale(1); }
+}
+@keyframes tactile-neon-border-flash {
+  0%   { box-shadow: 0 0 0 1.5px var(--accent), 0 0 22px var(--pill-glow); }
+  100% { box-shadow: 0 3px 0 var(--accent), 0 4px 14px -4px var(--pill-glow); }
+}
+
+html[data-motion="full"]:not([data-style="clear"]) button.is-spring-pop {
+  animation: tactile-btn-rebound 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html[data-motion="subtle"]:not([data-style="clear"]) button.is-spring-pop {
+  animation: tactile-btn-rebound-subtle 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-style="neon"][data-motion="full"] button.is-neon-flash {
+  animation: tactile-btn-rebound 380ms cubic-bezier(0.34, 1.56, 0.64, 1),
+             tactile-neon-border-flash 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Cursor-origin ripple + particles */
+.tactile-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: scale(0);
+  opacity: 0.48;
+  background: var(--accent);
+  will-change: transform, opacity;
+  z-index: 0;
+}
+html[data-style="paper"] .tactile-ripple {
+  background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
+  opacity: 0.4;
+}
+html[data-style="neon"] .tactile-ripple {
+  background: radial-gradient(circle, #ffffff 0%, var(--accent) 42%, var(--accent-2, var(--accent)) 75%, transparent 100%);
+  opacity: 0.52;
+}
+html[data-style="glass"] .tactile-ripple {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.12) 60%, transparent 72%);
+}
+html[data-motion="subtle"] .tactile-ripple { opacity: 0.2; }
+
+@keyframes tactile-ripple-expand {
+  to { transform: scale(2.8); opacity: 0; }
+}
+.tactile-ripple.is-animating {
+  animation: tactile-ripple-expand 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tactile-shockwave {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9997;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 14px var(--accent), 0 0 24px var(--pill-glow);
+  will-change: transform, opacity;
+}
+.tactile-spark {
+  position: fixed;
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  background: radial-gradient(circle, #ffffff 0%, var(--accent) 65%, transparent 100%);
+  box-shadow: 0 0 8px var(--accent), 0 0 14px var(--pill-glow);
+  will-change: transform, opacity;
+}
+.tactile-graphite {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  background: radial-gradient(circle, rgba(68, 64, 60, 0.72) 0%, rgba(120, 113, 108, 0.25) 65%, transparent 100%);
+  will-change: transform, opacity;
+}
+html:is([data-resolved-mode="dark"], [data-mode="dark"]) .tactile-graphite {
+  background: radial-gradient(circle, rgba(243, 236, 225, 0.65) 0%, rgba(224, 122, 82, 0.3) 65%, transparent 100%);
+}
+.tactile-ink-drop {
+  position: fixed;
+  border-radius: 52% 48% 55% 45% / 46% 54% 46% 54%;
+  pointer-events: none;
+  z-index: 9998;
+  background: var(--accent);
+  will-change: transform, opacity;
+}
+.tactile-ink-blot {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9997;
+  background: radial-gradient(circle at 42% 40%, var(--accent) 0 52%, color-mix(in srgb, var(--accent) 40%, transparent) 64%, transparent 72%);
+  border-radius: 46% 54% 42% 58% / 55% 41% 59% 45%;
+  mix-blend-mode: multiply;
+  will-change: transform, opacity;
+}
+html:is([data-resolved-mode="dark"], [data-mode="dark"]) .tactile-ink-blot {
+  mix-blend-mode: screen;
+}
+.tactile-ok-flash {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 0 8px var(--pill-glow);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+.tactile-glass-ripple {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9997;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.26) 0%, transparent 68%);
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.35);
+  will-change: transform, opacity;
+}
+
+/* ============================================================================
+   8. STYLE-SPECIFIC MATERIALS (THE 7 TACTILE WORLDS)
+   ============================================================================ */
+
+/* --- 8A. BASIC: Studio Glass & Brushed Aluminium --- */
+html[data-style="basic"]:is([data-resolved-mode="light"], [data-mode="light"]) body {
+  background-image: linear-gradient(180deg, #f3f5f8 0%, #e4e8ee 100%);
+  background-attachment: fixed;
+}
+html[data-style="basic"] .tactile-header {
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px);
+}
+html[data-style="basic"] .tactile-card {
+  border-radius: 12px;
+  padding: 20px;
+  background-image: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+}
+html[data-style="basic"]:not([data-motion="off"]) .tactile-card:hover {
+  --hover-y: -3px;
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 3px rgba(15, 23, 42, 0.08),
+    0 18px 32px -16px rgba(15, 23, 42, 0.42);
+}
+html[data-style="basic"]:is([data-resolved-mode="dark"], [data-mode="dark"]):not([data-motion="off"]) .tactile-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 3px rgba(0, 0, 0, 0.7),
+    0 20px 34px -16px rgba(0, 0, 0, 1),
+    0 0 0 1px var(--accent-soft);
+}
+html[data-style="basic"]:not([data-motion="off"]) .tactile-card:active {
+  --hover-y: 0px;
+  --press-y: 1px;
+  transition-duration: 70ms;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px var(--border-strong), 0 1px 2px rgba(15, 23, 42, 0.2);
+}
+html[data-style="basic"] .tactile-btn {
+  background-image: linear-gradient(180deg, #ffffff 0%, #e7ebf0 100%);
+  border: 1px solid #c3cbd5;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(15, 23, 42, 0.14);
+}
+html[data-style="basic"]:is([data-resolved-mode="dark"], [data-mode="dark"]) .tactile-btn {
+  background-image: linear-gradient(180deg, #1c2430 0%, #121821 100%);
+  border-color: #2d3746;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+html[data-style="basic"]:not([data-motion="off"]) .tactile-btn:active {
+  transform: translate3d(0, 1px, 0);
+  background-image: linear-gradient(180deg, #e2e7ed 0%, #f1f4f7 100%);
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.22);
+}
+html[data-style="basic"]:is([data-resolved-mode="dark"], [data-mode="dark"]):not([data-motion="off"]) .tactile-btn:active {
+  background-image: linear-gradient(180deg, #0f141b 0%, #18202a 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+html[data-style="basic"] .tactile-card.is-running-job { border-color: var(--accent); }
+html[data-style="basic"]:not([data-motion="off"]) .tactile-card.is-running-job {
+  animation: tactile-basic-border-pulse 2.6s ease-in-out infinite;
+}
+
+/* --- 8B. CLEAR: Accessibility-First High-Contrast (Zero Motion) --- */
+html[data-style="clear"] body {
+  font-size: 16.5px;
+  line-height: 1.62;
+  letter-spacing: 0.02em;
+}
+html[data-style="clear"] .tactile-card {
+  border: 3px solid var(--border-strong);
+  border-left: 10px solid var(--status-ok-text);
+  border-radius: 4px;
+  padding: 20px 22px;
+  box-shadow: none;
+}
+html[data-style="clear"] .tactile-card:has(.tactile-status-dot.warn) { border-left-color: var(--status-warn-text); }
+html[data-style="clear"] .tactile-card:has(.tactile-status-dot.info) { border-left-color: var(--accent); }
+html[data-style="clear"] .tactile-card:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+html[data-style="clear"] .tactile-card:hover { --hover-y: 0px; border-color: var(--accent); }
+html[data-style="clear"] .tactile-card.is-running-job { border: 3px solid var(--accent); box-shadow: none; }
+html[data-style="clear"] .tactile-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  box-shadow: 0 3px 0 var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html[data-style="clear"] .tactile-btn:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+html[data-style="clear"] button:active,
+html[data-style="clear"] .tactile-btn:active {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+}
+html[data-style="clear"] button:focus-visible,
+html[data-style="clear"] input:focus-visible {
+  outline: 3px solid #0b0c0c;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #ffdd00, 0 0 0 7px #0b0c0c;
+}
+html[data-style="clear"]:is([data-resolved-mode="dark"], [data-mode="dark"]) button:focus-visible,
+html[data-style="clear"]:is([data-resolved-mode="dark"], [data-mode="dark"]) input:focus-visible {
+  outline: 3px solid #ffdd00;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #0b0c0c, 0 0 0 7px #ffdd00;
+}
+html[data-style="clear"] *,
+html[data-style="clear"] *::before,
+html[data-style="clear"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-style="clear"] .tactile-status-dot::after { display: none !important; }
+
+/* --- 8C. PAPER: Hand-Crafted Sketchbook & Stationery --- */
+html[data-style="paper"]:is([data-resolved-mode="light"], [data-mode="light"]) body {
+  background-image: radial-gradient(rgba(92, 80, 67, 0.17) 1.15px, transparent 1.15px);
+  background-size: 18px 18px;
+}
+html[data-style="paper"]:is([data-resolved-mode="dark"], [data-mode="dark"]) body {
+  background-image: radial-gradient(rgba(243, 236, 225, 0.11) 1.15px, transparent 1.15px);
+  background-size: 18px 18px;
+}
+html[data-style="paper"] h1,
+html[data-style="paper"] h2,
+html[data-style="paper"] .tactile-title {
+  font-family: var(--hand-font);
+  letter-spacing: 0;
+}
+html[data-style="paper"] .tactile-card-grid { gap: 34px 28px; padding-top: 12px; }
+html[data-style="paper"] .tactile-card {
+  overflow: visible;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  padding: 28px 22px 20px;
+  box-shadow: var(--shadow-card);
+  --card-rot: -0.8deg;
+}
+html[data-style="paper"] .tactile-card-grid > :nth-child(3n+2) { --card-rot: 0.7deg; }
+html[data-style="paper"] .tactile-card-grid > :nth-child(3n+3) { --card-rot: -0.35deg; }
+html[data-style="paper"] .tactile-card-grid > :nth-child(4n)   { --card-rot: 1deg; }
+/* Torn-edge masking tape overhanging top edge */
+html[data-style="paper"] .tactile-card:not(.is-running-job)::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: 92px;
+  height: 24px;
+  border: none;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 2px, transparent 2px 7px),
+    rgba(226, 205, 160, 0.9);
+  box-shadow: 0 1px 2px rgba(68, 48, 28, 0.22);
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 88% 0, 92% 12%, 96% 0, 100% 9%, 100% 92%, 96% 100%, 92% 88%, 88% 100%, 12% 100%, 8% 90%, 4% 100%, 0 90%);
+  transform: translateX(-50%) rotate(-2.5deg);
+  opacity: 1;
+  z-index: 3;
+  pointer-events: none;
+}
+html[data-style="paper"] .tactile-card:nth-child(even):not(.is-running-job)::before {
+  transform: translateX(-50%) rotate(2deg);
+  left: 38%;
+}
+html[data-style="paper"]:is([data-resolved-mode="dark"], [data-mode="dark"]) .tactile-card:not(.is-running-job)::before {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 2px, transparent 2px 7px),
+    rgba(190, 150, 96, 0.62);
+}
+/* Second offset pencil outline */
+html[data-style="paper"] .tactile-card::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: 3px -3px -3px 2px;
+  padding: 0;
+  background: none;
+  -webkit-mask: none;
+          mask: none;
+  border: 1.2px solid var(--border-strong);
+  border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+  opacity: 0.5;
+  transform: rotate(0.6deg);
+  z-index: 0;
+  pointer-events: none;
+}
+html[data-style="paper"]:not([data-motion="off"]) .tactile-card:hover {
+  --hover-y: -4px;
+  box-shadow: var(--shadow-paper-hover);
+  border-color: var(--border-strong);
+}
+html[data-style="paper"]:not([data-motion="off"]) .tactile-card:active {
+  --hover-y: 0px;
+  --press-x: 3px;
+  --press-y: 3px;
+  transition-duration: 80ms;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+html[data-style="paper"] .tactile-card-kicker::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: -3px;
+  bottom: -2px;
+  height: 7px;
+  border-radius: 3px 6px 4px 5px;
+  background: rgba(250, 204, 21, 0.5);
+  mix-blend-mode: multiply;
+  transform: scaleX(0) rotate(-0.8deg);
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: -1;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-style="paper"]:is([data-resolved-mode="dark"], [data-mode="dark"]) .tactile-card-kicker::after {
+  background: rgba(245, 158, 11, 0.34);
+  mix-blend-mode: normal;
+}
+html[data-style="paper"]:not([data-motion="off"]) .tactile-card:hover .tactile-card-kicker::after {
+  transform: scaleX(1) rotate(-0.8deg);
+}
+html[data-style="paper"] .tactile-btn {
+  border: 1.5px solid var(--border-strong);
+  border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px;
+}
+html[data-style="paper"] .tactile-dock,
+html[data-style="paper"] .tactile-dock-host {
+  border: 1.5px solid var(--border-strong);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+}
+
+/* --- 8D. JOURNAL: Editorial Broadsheet (Unboxed, Double Rules, Serif) --- */
+html[data-style="journal"] .tactile-header { border-bottom: 3px double var(--text); }
+html[data-style="journal"] h1,
+html[data-style="journal"] h2,
+html[data-style="journal"] .tactile-title {
+  font-family: var(--heading-font);
+}
+html[data-style="journal"] .tactile-card-grid {
+  counter-reset: tactile-journal-sec;
+  gap: 30px 48px;
+  overflow: hidden;
+  padding-top: 2px;
+}
+html[data-style="journal"] .tactile-card {
+  counter-increment: tactile-journal-sec;
+  background: transparent;
+  border: none;
+  border-top: 2px solid var(--border-strong);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 0 14px;
+  overflow: visible;
+}
+html[data-style="journal"] .tactile-card::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  height: 1px;
+  border-radius: 0;
+  background: var(--border);
+  opacity: 1;
+  pointer-events: none;
+}
+html[data-style="journal"] .tactile-card::after {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -24px;
+  width: 1px;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: var(--border-strong);
+  -webkit-mask: none;
+          mask: none;
+  opacity: 1;
+  z-index: 0;
+}
+html[data-style="journal"] .tactile-card-kicker {
+  font-family: var(--heading-font);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+html[data-style="journal"] .tactile-card-kicker::before {
+  content: counter(tactile-journal-sec, decimal-leading-zero) " ";
+  font-family: var(--heading-font);
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--accent);
+  margin-right: 4px;
+}
+html[data-style="journal"] .tactile-btn {
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  font-family: var(--heading-font);
+}
+html[data-style="journal"] .tactile-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+html[data-style="journal"]:not([data-motion="off"]) .tactile-card:hover {
+  --hover-y: 0px;
+  border-top-color: var(--accent);
+}
+html[data-style="journal"] .tactile-card.is-running-job {
+  padding-left: 14px;
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+html[data-style="journal"]:not([data-motion="off"]) .tactile-card.is-running-job {
+  animation: tactile-journal-margin-breathe 2.6s ease-in-out infinite;
+}
+
+/* --- 8E. NEON: Sci-Fi Cyber HUD --- */
+html[data-style="neon"]:is([data-resolved-mode="dark"], [data-mode="dark"]) body {
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+html[data-style="neon"]:is([data-resolved-mode="light"], [data-mode="light"]) body {
+  background-image:
+    linear-gradient(to right, rgba(124, 58, 237, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 58, 237, 0.055) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+/* 8-gradient glowing L-shaped HUD corner brackets */
+html[data-style="neon"] .tactile-card {
+  border-radius: 8px;
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(to right, var(--accent), var(--accent)),
+    linear-gradient(to bottom, var(--accent), var(--accent)),
+    linear-gradient(to left, var(--accent), var(--accent)),
+    linear-gradient(to bottom, var(--accent), var(--accent)),
+    linear-gradient(to right, var(--accent-2), var(--accent-2)),
+    linear-gradient(to top, var(--accent-2), var(--accent-2)),
+    linear-gradient(to left, var(--accent-2), var(--accent-2)),
+    linear-gradient(to top, var(--accent-2), var(--accent-2));
+  background-position:
+    top left, top left,
+    top right, top right,
+    bottom left, bottom left,
+    bottom right, bottom right;
+  background-size:
+    12px 1.5px, 1.5px 12px,
+    12px 1.5px, 1.5px 12px,
+    12px 1.5px, 1.5px 12px,
+    12px 1.5px, 1.5px 12px;
+  background-repeat: no-repeat;
+}
+html[data-style="neon"]:not([data-motion="off"]) .tactile-card:hover {
+  --hover-y: -3px;
+  border-color: var(--border-strong);
+}
+html[data-style="neon"]:not([data-motion="off"]) .tactile-card:hover::before,
+html[data-style="neon"]:not([data-motion="off"]) .tactile-card:hover::after {
+  opacity: 1;
+}
+html[data-style="neon"] .tactile-card.is-running-job::after {
+  opacity: 1 !important;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 230deg,
+    var(--accent) 295deg,
+    var(--accent-2, #a855f7) 335deg,
+    transparent 360deg
+  );
+  animation: tactile-neon-beam-spin 2.6s linear infinite;
+}
+
+/* --- 8F. TERMINAL: Retro UNIX / CRT TUI --- */
+html[data-style="terminal"]:is([data-resolved-mode="dark"], [data-mode="dark"]) body {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(34, 197, 94, 0.025) 0px,
+    rgba(34, 197, 94, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+html[data-style="terminal"] .tactile-dock,
+html[data-style="terminal"] .tactile-dock-host,
+html[data-style="terminal"] [data-tactile-tab],
+html[data-style="terminal"] .tactile-nav-pill,
+html[data-style="terminal"] .tactile-style-group,
+html[data-style="terminal"] .tactile-style-btn,
+html[data-style="terminal"] .tactile-toast,
+html[data-style="terminal"] .tactile-btn {
+  border-radius: 2px;
+}
+html[data-style="terminal"] .tactile-card-grid { gap: 24px 16px; padding-top: 6px; }
+html[data-style="terminal"] .tactile-card {
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  padding: 20px 16px 16px;
+  overflow: visible;
+  box-shadow: none;
+}
+html[data-style="terminal"] .tactile-card[data-tui]::before {
+  content: "[ " attr(data-tui) " ]";
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  right: auto;
+  bottom: auto;
+  background: var(--bg);
+  padding: 0 6px;
+  font-family: var(--heading-font);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  line-height: 1.2;
+  opacity: 1;
+  z-index: 3;
+  pointer-events: none;
+}
+html[data-style="terminal"] .tactile-card::after { display: none; }
+html[data-style="terminal"] .tactile-card:hover { border-color: var(--accent); }
+html[data-style="terminal"] .tactile-card.is-running-job { border-color: var(--accent); }
+html[data-style="terminal"]:not([data-motion="off"]) .tactile-card.is-running-job {
+  animation: tactile-phosphor-pulse 1.8s ease-in-out infinite;
+}
+
+/* --- 8G. GLASS: visionOS Spatial Glass, Frosted Stage & Saturated Slabs --- */
+html[data-style="glass"]:is([data-resolved-mode="light"], [data-mode="light"]) body {
+  background-color: #dce4f0;
+  background-image:
+    radial-gradient(62% 52% at 14% 12%, rgba(125, 190, 255, 0.52) 0%, transparent 66%),
+    radial-gradient(54% 48% at 86% 18%, rgba(255, 194, 158, 0.48) 0%, transparent 64%),
+    radial-gradient(58% 54% at 78% 84%, rgba(167, 154, 255, 0.42) 0%, transparent 68%),
+    radial-gradient(50% 46% at 18% 82%, var(--glass-room-tint) 0%, transparent 66%),
+    linear-gradient(155deg, #e5edf8 0%, #d4dff0 48%, #e2e6f5 100%);
+  background-attachment: fixed;
+}
+html[data-style="glass"]:is([data-resolved-mode="dark"], [data-mode="dark"]) body {
+  background-color: #000000;
+  background-image:
+    radial-gradient(56% 48% at 14% 14%, rgba(30, 64, 175, 0.34) 0%, transparent 66%),
+    radial-gradient(50% 44% at 86% 18%, rgba(14, 116, 144, 0.28) 0%, transparent 64%),
+    radial-gradient(52% 48% at 76% 86%, rgba(109, 40, 217, 0.28) 0%, transparent 68%),
+    radial-gradient(46% 42% at 18% 84%, var(--glass-room-tint) 0%, transparent 66%),
+    linear-gradient(160deg, #03060f 0%, #000000 55%, #050814 100%);
+  background-attachment: fixed;
+}
+
+/* Frosted translucent header, floating stage, dock & popover */
+html[data-style="glass"] .tactile-header {
+  background: var(--header-glass);
+  backdrop-filter: blur(22px) saturate(1.7);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  border-bottom: 1px solid var(--border);
+}
+html[data-style="glass"] .tactile-stage {
+  padding: clamp(18px, 2.2vw, 28px);
+  border-radius: 30px;
+  border: 1px solid var(--glass-stage-border);
+  background: var(--glass-stage-bg);
+  backdrop-filter: blur(28px) saturate(1.75);
+  -webkit-backdrop-filter: blur(28px) saturate(1.75);
+  box-shadow: var(--glass-stage-shadow);
+}
+html[data-style="glass"] .tactile-dock,
+html[data-style="glass"] .tactile-dock-host {
+  background: var(--surface-glass);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-dock);
+}
+html[data-style="glass"] .tactile-nav-pill {
+  background: var(--pill-bg);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 14px -4px rgba(15, 23, 42, 0.22);
+}
+html[data-style="glass"]:is([data-resolved-mode="dark"], [data-mode="dark"]) .tactile-nav-pill {
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 4px 16px -4px rgba(0, 0, 0, 0.65);
+}
+html[data-style="glass"] .tactile-popover {
+  background: var(--surface-glass);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  border-color: var(--border-strong);
+  border-radius: 22px;
+}
+html[data-style="glass"] .tactile-toast {
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px) saturate(1.65);
+  -webkit-backdrop-filter: blur(20px) saturate(1.65);
+  border-color: var(--border-strong);
+}
+
+/* Auto-mode saturated Glass slab gradients (>= 5.8:1 white text at top, >= 8.5:1 light text at bottom) */
+html[data-style="glass"]:not([data-accent]) {
+  --glass-slab-top: #046c4e;
+  --glass-slab-mid: #064e3b;
+  --glass-slab-bot: #071b1a;
+}
+html[data-style="glass"]:not([data-accent]) [data-tactile-panel]:nth-of-type(2) {
+  --glass-slab-top: #0e6b85;
+  --glass-slab-mid: #12486b;
+  --glass-slab-bot: #081829;
+}
+html[data-style="glass"]:not([data-accent]) [data-tactile-panel]:nth-of-type(3) {
+  --glass-slab-top: #9a4708;
+  --glass-slab-mid: #6b2f0b;
+  --glass-slab-bot: #1f1108;
+}
+html[data-style="glass"]:not([data-accent]) [data-tactile-panel]:nth-of-type(4) {
+  --glass-slab-top: #5b21b6;
+  --glass-slab-mid: #3e1b7a;
+  --glass-slab-bot: #140d26;
+}
+html[data-style="glass"]:not([data-accent]) .tactile-card:nth-child(2n) {
+  --glass-slab-top: #0f6e6e;
+  --glass-slab-mid: #0d4b57;
+  --glass-slab-bot: #071922;
+}
+html[data-style="glass"]:not([data-accent]) .tactile-card:nth-child(3n) {
+  --glass-slab-top: #155e75;
+  --glass-slab-mid: #164060;
+  --glass-slab-bot: #081626;
+}
+html[data-style="glass"]:not([data-accent]) [data-tactile-panel]:nth-of-type(2) .tactile-card:nth-child(2n) {
+  --glass-slab-top: #1d4ed8;
+  --glass-slab-mid: #1e3a8a;
+  --glass-slab-bot: #09142c;
+}
+html[data-style="glass"]:not([data-accent]) [data-tactile-panel]:nth-of-type(2) .tactile-card:nth-child(3n) {
+  --glass-slab-top: #4338ca;
+  --glass-slab-mid: #312e81;
+  --glass-slab-bot: #0d1028;
+}
+html[data-style="glass"]:not([data-accent]) [data-tactile-panel]:nth-of-type(3) .tactile-card:nth-child(2n) {
+  --glass-slab-top: #9f2d48;
+  --glass-slab-mid: #6b1d34;
+  --glass-slab-bot: #1e0b14;
+}
+html[data-style="glass"]:not([data-accent]) [data-tactile-panel]:nth-of-type(4) .tactile-card:nth-child(2n) {
+  --glass-slab-top: #4338ca;
+  --glass-slab-mid: #2e2578;
+  --glass-slab-bot: #0e1026;
+}
+
+/* Saturated Glass slab cards with specular top edge + lift/tilt + press push-back */
+html[data-style="glass"] .tactile-card-grid { gap: 20px; }
+html[data-style="glass"] .tactile-card {
+  --press-scale: 1;
+  /* Scoped dark-frosted sub-surfaces & bright legible inks so nested metric boxes,
+     rows, tiles, tables, badges & inputs inside a saturated Glass slab always pass WCAG AA (>= 7:1) */
+  --surface: rgba(8, 14, 28, 0.44);
+  --surface-2: rgba(8, 14, 28, 0.56);
+  --surface-elevated: rgba(10, 17, 34, 0.72);
+  --surface-glass: rgba(8, 14, 28, 0.52);
+  --bg-subtle: rgba(8, 14, 28, 0.48);
+  --bg-surface: rgba(8, 14, 28, 0.44);
+  --bg-surface-2: rgba(8, 14, 28, 0.56);
+  --bg-input: rgba(8, 14, 28, 0.58);
+  --muted-bg: rgba(8, 14, 28, 0.48);
+  --border: rgba(255, 255, 255, 0.22);
+  --border-strong: rgba(255, 255, 255, 0.36);
+  --text: #ffffff;
+  --text-1: #ffffff;
+  --text-muted: #e2e8f0;
+  --text-soft: #cbd5e1;
+  --muted-text: #e2e8f0;
+  --accent: #7dd3fc;
+  --accent-2: #bae6fd;
+  --accent-soft: rgba(125, 211, 252, 0.22);
+  --accent-text: #06101f;
+  --accent-soft-text: #e0f2fe;
+  --pill-bg: rgba(8, 14, 28, 0.52);
+  --pill-text: #f8fafc;
+  --status-ok-text: #6ee7b7;
+  --status-warn-text: #fde68a;
+  --ok: #34d399;
+  --ok-bg: rgba(6, 56, 39, 0.78);
+  --ok-text: #a7f3d0;
+  --warn: #fbbf24;
+  --warn-bg: rgba(69, 26, 3, 0.78);
+  --warn-text: #fde68a;
+  --alert: #f87171;
+  --alert-bg: rgba(92, 16, 16, 0.80);
+  --alert-text: #fecaca;
+  --danger: #f87171;
+  --danger-soft: rgba(69, 10, 10, 0.80);
+  --danger-soft-text: #fecaca;
+  --info-bg: rgba(8, 47, 73, 0.80);
+  --info-text: #bae6fd;
+  color-scheme: dark;
+  border-radius: 24px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background:
+    radial-gradient(120% 80% at 12% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 56%),
+    linear-gradient(168deg, var(--glass-slab-top) 0%, var(--glass-slab-mid) 46%, var(--glass-slab-bot) 100%);
+  color: #ffffff;
+  box-shadow: var(--shadow-card);
+  transform: perspective(900px) translate3d(var(--press-x), calc(var(--hover-y) + var(--press-y)), 0) scale(var(--press-scale)) rotate(var(--card-rot)) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+}
+html[data-style="glass"] .tactile-card input,
+html[data-style="glass"] .tactile-card select,
+html[data-style="glass"] .tactile-card textarea {
+  background: rgba(8, 14, 28, 0.62);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.30);
+}
+html[data-style="glass"] .tactile-card input::placeholder,
+html[data-style="glass"] .tactile-card textarea::placeholder {
+  color: #cbd5e1;
+}
+html[data-style="glass"] .tactile-card option {
+  background: #0f172a;
+  color: #ffffff;
+}
+html[data-style="glass"] .tactile-card::before {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 34%, transparent 60%);
+}
+html[data-style="glass"] .tactile-card::after {
+  opacity: 1;
+  padding: 1px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 40%, rgba(255, 255, 255, 0.04) 100%);
+}
+html[data-style="glass"]:not([data-motion="off"]) .tactile-card:hover {
+  --hover-y: -4px;
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    0 26px 48px -18px rgba(15, 23, 42, 0.56),
+    0 10px 22px -8px rgba(15, 23, 42, 0.32);
+}
+html[data-style="glass"]:is([data-resolved-mode="dark"], [data-mode="dark"]):not([data-motion="off"]) .tactile-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 28px 54px -18px rgba(0, 0, 0, 0.94),
+    0 10px 24px -8px rgba(0, 0, 0, 0.70);
+}
+html[data-style="glass"]:not([data-motion="off"]) .tactile-card:active {
+  --hover-y: 0px;
+  --press-y: 1px;
+  --press-scale: 0.985;
+  transition-duration: 90ms;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 4px 10px -4px rgba(0, 0, 0, 0.45),
+    0 1px 3px rgba(0, 0, 0, 0.35);
+}
+html[data-style="glass"] .tactile-card.is-running-job {
+  border-color: rgba(255, 255, 255, 0.58);
+}
+html[data-style="glass"]:not([data-motion="off"]) .tactile-card.is-running-job {
+  animation: tactile-basic-border-pulse 2.6s ease-in-out infinite;
+}
+
+/* High-contrast text & round pill buttons inside Glass slabs */
+html[data-style="glass"] .tactile-card .tactile-card-kicker { color: #f8fafc; font-weight: 600; }
+html[data-style="glass"] .tactile-card p,
+html[data-style="glass"] .tactile-card .card-desc { color: #f1f5f9; }
+html[data-style="glass"] .tactile-card .tactile-btn {
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-weight: 650;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0b1220;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+}
+html[data-style="glass"]:is([data-resolved-mode="dark"], [data-mode="dark"]) .tactile-card .tactile-btn {
+  background: rgba(8, 14, 28, 0.62);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px -4px rgba(0, 0, 0, 0.6);
+}
+html[data-style="glass"] .tactile-card .tactile-btn:hover {
+  background: #ffffff;
+  color: #0b1220;
+  border-color: #ffffff;
+}
+html[data-style="glass"]:is([data-resolved-mode="dark"], [data-mode="dark"]) .tactile-card .tactile-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.52);
+}
+html[data-style="glass"]:not([data-motion="off"]) .tactile-card .tactile-btn:active {
+  transform: scale(0.95);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Optional upper-half Glass card visual slot (hidden in other styles) */
+.glass-vis { display: none; pointer-events: none; }
+html[data-style="glass"] .glass-vis {
+  display: block;
+  position: absolute;
+  top: 50px;
+  right: 16px;
+  width: 78px;
+  height: 32px;
+  z-index: 1;
+  opacity: 0.92;
+  color: rgba(255, 255, 255, 0.90);
+}
+html[data-style="glass"] .glass-vis svg { width: 100%; height: 100%; overflow: visible; }
+
+@media (max-width: 560px) {
+  html[data-style="glass"] .tactile-stage {
+    padding: 14px 12px 18px;
+    border-radius: 24px;
+  }
+  html[data-style="glass"] .tactile-card {
+    border-radius: 20px;
+    padding: 16px;
+  }
+}
+
+/* ============================================================================
+   9. TAB PANELS & PER-STYLE TAB PHYSICS
+   ============================================================================ */
+.tactile-stage { position: relative; width: 100%; }
+[data-tactile-panel] { display: none; will-change: transform, opacity; }
+[data-tactile-panel].is-active { display: block; position: relative; z-index: 2; }
+[data-tactile-panel].is-exiting {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Spring Rail (Basic) */
+@keyframes tactile-rail-out-left  { from { opacity: 1; transform: translate3d(0,0,0); } to { opacity: 0; transform: translate3d(-72px,0,0); } }
+@keyframes tactile-rail-out-right { from { opacity: 1; transform: translate3d(0,0,0); } to { opacity: 0; transform: translate3d(72px,0,0); } }
+@keyframes tactile-rail-in-right  { 0% { opacity: 0; transform: translate3d(68px,0,0); } 58% { opacity: 1; transform: translate3d(-7px,0,0); } 80% { transform: translate3d(2.5px,0,0); } 100% { opacity: 1; transform: translate3d(0,0,0); } }
+@keyframes tactile-rail-in-left   { 0% { opacity: 0; transform: translate3d(-68px,0,0); } 58% { opacity: 1; transform: translate3d(7px,0,0); } 80% { transform: translate3d(-2.5px,0,0); } 100% { opacity: 1; transform: translate3d(0,0,0); } }
+html[data-motion="full"][data-tab-physics="spring-rail"] [data-tactile-panel].exit-to-left  { animation: tactile-rail-out-left 250ms cubic-bezier(0.32,0,0.67,0) forwards; }
+html[data-motion="full"][data-tab-physics="spring-rail"] [data-tactile-panel].exit-to-right { animation: tactile-rail-out-right 250ms cubic-bezier(0.32,0,0.67,0) forwards; }
+html[data-motion="full"][data-tab-physics="spring-rail"] [data-tactile-panel].enter-from-right { animation: tactile-rail-in-right 420ms cubic-bezier(0.22,1,0.36,1) both; }
+html[data-motion="full"][data-tab-physics="spring-rail"] [data-tactile-panel].enter-from-left  { animation: tactile-rail-in-left 420ms cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Heavy Hinge (Paper) */
+@keyframes tactile-hinge-out-left  { from { opacity: 1; transform: perspective(1200px) rotateY(0); } to { opacity: 0; transform: perspective(1200px) rotateY(-14deg) translate3d(-24px,0,-40px) scale(0.95); } }
+@keyframes tactile-hinge-out-right { from { opacity: 1; transform: perspective(1200px) rotateY(0); } to { opacity: 0; transform: perspective(1200px) rotateY(14deg) translate3d(24px,0,-40px) scale(0.95); } }
+@keyframes tactile-hinge-in-right  { 0% { opacity: 0; transform: perspective(1200px) rotateY(18deg) translate3d(28px,0,-30px) scale(0.96); } 62% { opacity: 1; transform: perspective(1200px) rotateY(-2.2deg) translate3d(-3px,0,4px) scale(1.004); } 100% { opacity: 1; transform: perspective(1200px) rotateY(0); } }
+@keyframes tactile-hinge-in-left   { 0% { opacity: 0; transform: perspective(1200px) rotateY(-18deg) translate3d(-28px,0,-30px) scale(0.96); } 62% { opacity: 1; transform: perspective(1200px) rotateY(2.2deg) translate3d(3px,0,4px) scale(1.004); } 100% { opacity: 1; transform: perspective(1200px) rotateY(0); } }
+html[data-motion="full"][data-tab-physics="heavy-hinge"] [data-tactile-panel].exit-to-left  { transform-origin: left center;  animation: tactile-hinge-out-left 240ms cubic-bezier(0.4,0,0.2,1) forwards; }
+html[data-motion="full"][data-tab-physics="heavy-hinge"] [data-tactile-panel].exit-to-right { transform-origin: right center; animation: tactile-hinge-out-right 240ms cubic-bezier(0.4,0,0.2,1) forwards; }
+html[data-motion="full"][data-tab-physics="heavy-hinge"] [data-tactile-panel].enter-from-right { transform-origin: right center; animation: tactile-hinge-in-right 440ms cubic-bezier(0.22,1,0.36,1) both; }
+html[data-motion="full"][data-tab-physics="heavy-hinge"] [data-tactile-panel].enter-from-left  { transform-origin: left center;  animation: tactile-hinge-in-left 440ms cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Mechanical Split-Flap (Neon) */
+@keyframes tactile-flap-out { from { opacity: 1; transform: perspective(900px) rotateX(0); } to { opacity: 0; transform: perspective(900px) rotateX(-28deg) translate3d(0,-6px,0); } }
+@keyframes tactile-flap-in  { 0% { opacity: 0; transform: perspective(900px) rotateX(36deg) translate3d(0,-8px,0); } 62% { opacity: 1; transform: perspective(900px) rotateX(-4.5deg) translate3d(0,2px,0); } 84% { transform: perspective(900px) rotateX(1.2deg); } 100% { opacity: 1; transform: perspective(900px) rotateX(0); } }
+html[data-motion="full"][data-tab-physics="split-flap"] .tactile-card.is-flap-out {
+  transform-origin: top center;
+  animation: tactile-flap-out 210ms cubic-bezier(0.4,0,1,1) forwards;
+  animation-delay: calc(var(--stagger-index, 0) * 14ms);
+}
+html[data-motion="full"][data-tab-physics="split-flap"] .tactile-card.is-flap-in {
+  transform-origin: top center;
+  animation: tactile-flap-in 420ms cubic-bezier(0.22,1,0.36,1) backwards;
+  animation-delay: calc(48ms + var(--stagger-index, 0) * 34ms);
+}
+
+/* Editorial Page Turn (Journal) */
+@keyframes tactile-page-turn-right { 0% { opacity: 0.3; transform: perspective(2000px) rotateY(-62deg); } 55% { opacity: 1; } 78% { transform: perspective(2000px) rotateY(2.5deg); } 100% { opacity: 1; transform: perspective(2000px) rotateY(0); } }
+@keyframes tactile-page-turn-left  { 0% { opacity: 0.3; transform: perspective(2000px) rotateY(62deg); }  55% { opacity: 1; } 78% { transform: perspective(2000px) rotateY(-2.5deg); } 100% { opacity: 1; transform: perspective(2000px) rotateY(0); } }
+@keyframes tactile-page-turn-out   { to { opacity: 0; filter: brightness(0.94); } }
+html[data-motion="full"][data-tab-physics="page-turn"] [data-tactile-panel].enter-from-right { transform-origin: left center;  animation: tactile-page-turn-right 560ms cubic-bezier(0.22,1,0.36,1) both; }
+html[data-motion="full"][data-tab-physics="page-turn"] [data-tactile-panel].enter-from-left  { transform-origin: right center; animation: tactile-page-turn-left 560ms cubic-bezier(0.22,1,0.36,1) both; }
+html[data-motion="full"][data-tab-physics="page-turn"] [data-tactile-panel].is-exiting { animation: tactile-page-turn-out 280ms ease forwards; }
+
+/* Terminal CRT stdout scan-in */
+@keyframes tactile-stdout-reveal {
+  0%   { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate3d(0, -4px, 0); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0); }
+}
+html[data-style="terminal"]:not([data-motion="off"]) .tactile-card.is-stdout-in {
+  animation: tactile-stdout-reveal 165ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--stagger-index, 0) * 32ms);
+}
+
+/* Spatial Depth (Glass) */
+@keyframes tactile-spatial-depth-out {
+  from { opacity: 1; transform: scale(1) translate3d(0, 0, 0); filter: blur(0px); }
+  to   { opacity: 0; transform: scale(0.96) translate3d(0, 6px, 0); filter: blur(6px); }
+}
+@keyframes tactile-spatial-depth-in {
+  from { opacity: 0; transform: scale(0.955) translate3d(0, 14px, 0); filter: blur(7px); }
+  to   { opacity: 1; transform: scale(1) translate3d(0, 0, 0); filter: blur(0px); }
+}
+html[data-motion="full"][data-tab-physics="spatial-depth"] [data-tactile-panel].is-exiting {
+  animation: tactile-spatial-depth-out 270ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+html[data-motion="full"][data-tab-physics="spatial-depth"] [data-tactile-panel].enter-from-right,
+html[data-motion="full"][data-tab-physics="spatial-depth"] [data-tactile-panel].enter-from-left {
+  animation: tactile-spatial-depth-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle motion: clean 200ms fade for all styles */
+@keyframes tactile-subtle-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+html[data-motion="subtle"]:not([data-style="clear"]) [data-tactile-panel].enter-from-right,
+html[data-motion="subtle"]:not([data-style="clear"]) [data-tactile-panel].enter-from-left {
+  animation: tactile-subtle-in 200ms ease both;
+}
+html[data-motion="subtle"]:not([data-style="clear"]) [data-tactile-panel].is-exiting { display: none; }
+
+/* ============================================================================
+   10. BOTTOM BAR DOCK, TABS & 6 PER-STYLE INDICATORS
+   ============================================================================ */
+.tactile-dock-wrapper {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 50;
+  max-width: calc(100vw - 16px);
+}
+
+.tactile-dock {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-dock);
+}
+
+html[data-indicator="world-portal"] .tactile-dock {
+  padding-top: 16px;
+  padding-bottom: 8px;
+  border-radius: 26px;
+}
+
+.tactile-tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-tactile-tab] {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 56px;
+  min-height: 48px;
+  padding: 6px 10px 8px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, transform 90ms ease;
+}
+[data-tactile-tab]:hover { color: var(--text); }
+[data-tactile-tab][aria-selected="true"] { color: var(--pill-text); }
+[data-tactile-tab] svg:not(.tab-stroke-svg) {
+  position: relative;
+  z-index: 3;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  transform-origin: center bottom;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html:not([data-motion="off"]):not([data-style="clear"]) [data-tactile-tab]:hover svg:not(.tab-stroke-svg) {
+  transform: translate3d(0, -2px, 0) scale(1.14);
+}
+@keyframes tactile-icon-pop {
+  0%   { transform: scale(1); }
+  45%  { transform: translate3d(0, -2px, 0) scale(1.24); }
+  75%  { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+html:not([data-motion="off"]):not([data-style="clear"]) [data-tactile-tab].is-popping svg:not(.tab-stroke-svg) {
+  animation: tactile-icon-pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Liquid Pill (Basic) & Terminal Block Cursor */
+.tactile-nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--pill-bg);
+  border: 1px solid var(--accent-soft);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width, box-shadow;
+  transition: box-shadow 220ms ease, opacity 160ms ease;
+}
+html:not([data-motion="off"]):not([data-style="clear"]) .tactile-nav-pill.is-stretching {
+  box-shadow: 0 0 18px 1px var(--pill-glow);
+}
+
+@keyframes tactile-crt-blink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0.18; }
+}
+html[data-indicator="terminal-cursor"] .tactile-nav-pill {
+  border-radius: 2px;
+  background: var(--pill-bg);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 10px -2px var(--pill-glow);
+}
+html[data-indicator="terminal-cursor"] .tactile-nav-pill::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 5px;
+  width: 5px;
+  height: 9px;
+  background: var(--accent);
+  animation: tactile-crt-blink 900ms steps(2, end) infinite;
+}
+
+/* Clear Frame */
+html[data-indicator="clear-frame"] .tactile-nav-pill { opacity: 0; pointer-events: none; }
+html[data-indicator="clear-frame"] [data-tactile-tab][aria-selected="true"] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+  border-radius: 10px;
+  color: var(--text);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Paper Pencil Scribble & Journal Ink Underline */
+.tab-stroke-svg {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  width: calc(100% - 8px);
+  pointer-events: none;
+  overflow: visible;
+  display: none;
+  z-index: 1;
+}
+.tab-stroke-svg.is-paper-stroke { bottom: 2px; height: 11px; }
+.tab-stroke-svg.is-journal-stroke { bottom: 1px; height: 4px; z-index: 2; }
+
+html[data-indicator="paper-highlighter"] .tactile-nav-pill,
+html[data-indicator="journal-ink"] .tactile-nav-pill,
+html[data-indicator="world-portal"] .tactile-nav-pill {
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-indicator="paper-highlighter"] [data-tactile-tab][aria-selected="true"] { color: var(--text); }
+html[data-indicator="paper-highlighter"] [data-tactile-tab][aria-selected="true"] .tab-stroke-svg.is-paper-stroke { display: block; }
+html[data-indicator="paper-highlighter"] .tab-stroke-svg.is-paper-stroke path {
+  stroke: var(--text);
+  stroke-width: 1.7;
+  opacity: 0.85;
+  vector-effect: non-scaling-stroke;
+}
+@keyframes tactile-pencil-scribble { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+html[data-indicator="paper-highlighter"]:not([data-motion="off"]) [data-tactile-tab][aria-selected="true"] .tab-stroke-svg.is-paper-stroke path {
+  stroke-dasharray: 320;
+  animation: tactile-pencil-scribble 520ms cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+}
+
+html[data-indicator="journal-ink"] [data-tactile-tab][aria-selected="true"] .tab-stroke-svg.is-journal-stroke { display: block; }
+html[data-indicator="journal-ink"] .tab-stroke-svg.is-journal-stroke path { stroke: var(--accent); stroke-width: 2; }
+@keyframes tactile-stroke-sweep { from { stroke-dashoffset: 68; } to { stroke-dashoffset: 0; } }
+html[data-indicator="journal-ink"]:not([data-motion="off"]) [data-tactile-tab][aria-selected="true"] .tab-stroke-svg.is-journal-stroke path {
+  stroke-dasharray: 68;
+  animation: tactile-stroke-sweep 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Journal Fountain Pen */
+.tactile-writing-tool {
+  position: absolute;
+  left: 0;
+  bottom: 1px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform, opacity;
+  transform-origin: 2px 16px;
+  opacity: 0;
+  display: none;
+}
+html[data-indicator="journal-ink"] .tactile-writing-tool { display: block; }
+.tactile-writing-tool svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25)); }
+
+/* Neon World Hop Elastic Membrane + 3D Dock Pet + Weighted Icon Squish */
+.tactile-elastic-surface {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: -10px;
+  height: 26px;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+  display: none;
+  --world-color: #10b981;
+  --world-soft: rgba(16, 185, 129, 0.16);
+  --world-glow: rgba(16, 185, 129, 0.55);
+}
+html[data-indicator="world-portal"] .tactile-elastic-surface { display: block; }
+html[data-indicator="world-portal"] [data-tactile-tab][aria-selected="true"] { background: var(--accent-soft); }
+
+.tactile-elastic-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tactile-elastic-stroke {
+  fill: none;
+  stroke: var(--world-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.85;
+  transition: stroke 260ms ease;
+  filter: drop-shadow(0 0 5px var(--world-glow));
+}
+.tactile-elastic-fill {
+  fill: var(--world-soft);
+  opacity: 0.55;
+  transition: fill 260ms ease;
+}
+.tactile-portal-token {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  transition: filter 160ms ease;
+}
+.tactile-portal-token.is-peering {
+  filter: brightness(1.22) drop-shadow(0 0 8px var(--world-color));
+}
+.tactile-portal-token[data-world="0"] {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #d1fae5 0%, #34d399 38%, #10b981 68%, #047857 100%);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.6), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+.tactile-portal-token[data-world="1"] {
+  width: 11px; height: 11px; border-radius: 2.5px;
+  background: linear-gradient(135deg, #ecfeff 0%, #67e8f9 32%, #06b6d4 70%, #0e7490 100%);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.72), 0 2px 5px rgba(0, 0, 0, 0.38);
+}
+.tactile-portal-token[data-world="2"] {
+  width: 12px; height: 12px; border-radius: 3.5px;
+  background: linear-gradient(145deg, #fef3c7 0%, #fbbf24 38%, #f59e0b 72%, #b45309 100%);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.58), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+.tactile-portal-token[data-world="3"] {
+  width: 15px; height: 10px; border-radius: 999px;
+  background: linear-gradient(145deg, #f5f3ff 0%, #c4b5fd 34%, #a78bfa 68%, #6d28d9 100%);
+  box-shadow: 0 0 11px rgba(167, 139, 250, 0.65), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+html[data-indicator="world-portal"]:not([data-motion="off"]) [data-tactile-tab][aria-selected="true"] svg:not(.tab-stroke-svg) {
+  transform: translate3d(0, 3px, 0) scaleX(1.12) scaleY(0.84);
+}
+@keyframes tactile-icon-squish-land {
+  0%   { transform: translate3d(0, 0, 0) scaleX(1) scaleY(1); }
+  38%  { transform: translate3d(0, 4.5px, 0) scaleX(1.2) scaleY(0.74); }
+  72%  { transform: translate3d(0, 2px, 0) scaleX(1.07) scaleY(0.9); }
+  100% { transform: translate3d(0, 3px, 0) scaleX(1.12) scaleY(0.84); }
+}
+@keyframes tactile-icon-unsquish {
+  0%   { transform: translate3d(0, 3px, 0) scaleX(1.12) scaleY(0.84); }
+  45%  { transform: translate3d(0, -2.5px, 0) scaleX(0.93) scaleY(1.09); }
+  78%  { transform: translate3d(0, 0.6px, 0) scaleX(1.02) scaleY(0.98); }
+  100% { transform: translate3d(0, 0, 0) scaleX(1) scaleY(1); }
+}
+html[data-indicator="world-portal"]:not([data-motion="off"]) [data-tactile-tab].is-squished svg:not(.tab-stroke-svg) {
+  animation: tactile-icon-squish-land 340ms cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
+}
+html[data-indicator="world-portal"]:not([data-motion="off"]) [data-tactile-tab].is-unsquishing svg:not(.tab-stroke-svg) {
+  animation: tactile-icon-unsquish 340ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* --- 10B. App-owned fixed bottom bars hosting .tactile-tabs ---
+   tactile.js tags the nearest fixed ancestor of .tactile-tabs with .tactile-dock-host
+   (when there is no .tactile-dock) and mounts the Neon rail + pet on it, so app bars
+   get the reference dock look: a floating rounded panel inset from the screen edges,
+   the rail along its top rim and the pet sitting on that rim over the active tab. */
+html .tactile-dock-host {
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface-glass);
+  background: color-mix(in srgb, var(--surface-elevated) 97%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-dock);
+  overflow: visible;
+}
+html[data-indicator="world-portal"] .tactile-dock-host.tactile-dock-host { padding-top: 14px; }
+html .tactile-dock-host > .tactile-elastic-surface { left: 18px; right: 18px; top: -10px; height: 26px; }
+.tactile-elastic-surface.is-tabs-hidden { display: none !important; }
+/* Per-style tab labels, as in the reference dock */
+html[data-style="paper"] [data-tactile-tab],
+html[data-style="neon"] [data-tactile-tab] { font-family: var(--heading-font); }
+html[data-style="neon"] [data-tactile-tab] { text-transform: uppercase; letter-spacing: 0.04em; }
+/* Room under the label for the Paper pencil scribble */
+html[data-indicator="paper-highlighter"] .tactile-dock-host [data-tactile-tab] { padding-bottom: 12px; }
+html[data-indicator="paper-highlighter"] .tactile-dock-host .tab-stroke-svg.is-paper-stroke { bottom: 1px; height: 9px; }
+/* On app bars the rail is a clean glowing line on the rim: no tinted band under it. */
+.tactile-dock-host > .tactile-elastic-surface .tactile-elastic-fill { opacity: 0; }
+html[data-style="paper"] .tactile-elastic-stroke { filter: none; opacity: 0.72; }
+html .tactile-dock-host [data-tactile-tab] { overflow: visible; font-size: max(11px, 0.7rem); }
+
+@media (max-width: 560px) {
+  html .tactile-dock-host [data-tactile-tab] { min-height: 46px; }
+  html[data-indicator="world-portal"] .tactile-dock-host [data-tactile-tab][aria-selected="true"] { border-radius: 14px; }
+  html .tactile-dock-host .tactile-nav-pill { border-radius: 14px; }
+  html[data-style="terminal"] .tactile-dock-host .tactile-nav-pill { border-radius: 2px; }
+}
+
+/* ============================================================================
+   11. UNIFIED STYLE PICKER POPOVER
+   ============================================================================ */
+.tactile-popover {
+  position: fixed;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-dock);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 260px;
+  max-width: calc(100vw - 24px);
+  max-height: 75vh;
+  overflow-y: auto;
+  z-index: 9000;
+  color: var(--text);
+}
+.tactile-popover.is-open { display: flex; }
+
+.tactile-popover-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tactile-popover-label {
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.tactile-style-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.tactile-style-group[aria-label="Visual style"] {
+  border-radius: var(--radius-md);
+  max-width: 310px;
+}
+.tactile-style-btn {
+  padding: 5px 10px;
+  min-height: 30px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 550;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.tactile-style-btn:hover { color: var(--text); }
+.tactile-style-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+/* Contrast-checked Accent Picker inside Popover */
+.tactile-accent-group {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.tactile-accent-swatch {
+  position: relative;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sw, var(--surface));
+  border: 2px solid color-mix(in srgb, var(--text) 24%, transparent);
+  box-shadow: inset 0 0 0 2px var(--surface-elevated);
+  color: var(--text);
+  cursor: pointer;
+  padding: 0;
+}
+.tactile-accent-swatch[aria-pressed="true"] {
+  border-color: var(--surface-elevated);
+  box-shadow: 0 0 0 2px var(--text);
+}
+.tactile-accent-swatch svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--sw-on, var(--text));
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  grid-area: 1 / 1;
+}
+.tactile-accent-swatch .sw-check { display: none; }
+.tactile-accent-swatch[aria-pressed="true"] .sw-check { display: block; }
+.tactile-accent-swatch.is-auto {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  border-style: dashed;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.tactile-popover .tactile-accent-swatch[data-tactile-pick-accent="teal"]   { --sw: #14b8a6; --sw-on: #000000; background: #14b8a6; }
+.tactile-popover .tactile-accent-swatch[data-tactile-pick-accent="blue"]   { --sw: #3b82f6; --sw-on: #000000; background: #3b82f6; }
+.tactile-popover .tactile-accent-swatch[data-tactile-pick-accent="violet"] { --sw: #8b5cf6; --sw-on: #ffffff; background: #8b5cf6; }
+.tactile-popover .tactile-accent-swatch[data-tactile-pick-accent="pink"]   { --sw: #ec4899; --sw-on: #000000; background: #ec4899; }
+.tactile-popover .tactile-accent-swatch[data-tactile-pick-accent="red"]    { --sw: #ef4444; --sw-on: #000000; background: #ef4444; }
+.tactile-popover .tactile-accent-swatch[data-tactile-pick-accent="orange"] { --sw: #f97316; --sw-on: #000000; background: #f97316; }
+.tactile-popover .tactile-accent-swatch[data-tactile-pick-accent="green"]  { --sw: #22c55e; --sw-on: #000000; background: #22c55e; }
+.tactile-popover .tactile-accent-swatch.is-custom.has-custom { background: var(--sw); }
+.tactile-popover .tactile-accent-swatch.is-custom:not(.has-custom) {
+  background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+}
+.tactile-accent-swatch.is-custom[aria-pressed="true"] .sw-plus { display: none; }
+.tactile-accent-input {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.accent-fading body,
+html.accent-fading body *,
+html.accent-fading body *::before,
+html.accent-fading body *::after {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, fill, stroke !important;
+  transition-duration: var(--accent-fade, 260ms) !important;
+  transition-timing-function: ease !important;
+}
+
+/* Accent overrides for style-specific elements */
+html[data-accent] .tactile-portal-token[data-world] {
+  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--world-color) 22%, #ffffff) 0%, var(--world-color) 50%, color-mix(in srgb, var(--world-color) 62%, #000000) 100%);
+  box-shadow: 0 0 10px var(--world-glow), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+html[data-accent][data-indicator="paper-highlighter"] .tab-stroke-svg.is-paper-stroke path {
+  stroke: var(--accent);
+  opacity: 1;
+}
+html[data-accent][data-style="paper"] .tactile-card-kicker::after {
+  background: var(--accent-hl);
+  mix-blend-mode: normal;
+}
+html[data-accent][data-style="neon"] body {
+  background-image:
+    linear-gradient(to right, var(--accent-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--accent-grid) 1px, transparent 1px);
+}
+html[data-accent][data-style="terminal"]:is([data-resolved-mode="dark"], [data-mode="dark"]) body {
+  background-image: repeating-linear-gradient(0deg, var(--accent-scan) 0px, var(--accent-scan) 1px, transparent 1px, transparent 3px);
+}
+
+/* ============================================================================
+   12. FLOATING SPRINGY TOASTS
+   ============================================================================ */
+.tactile-toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--dock-height) + 18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 9100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+.tactile-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 15px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-dock);
+  font-size: 0.88rem;
+  font-weight: 550;
+  color: var(--text);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+@keyframes tactile-toast-in  { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.86); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes tactile-toast-out { from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } to { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.92); } }
+html:not([data-motion="off"]):not([data-style="clear"]) .tactile-toast {
+  animation: tactile-toast-in 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+html:not([data-motion="off"]):not([data-style="clear"]) .tactile-toast.is-leaving {
+  animation: tactile-toast-out 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* ============================================================================
+   13. REDUCED MOTION (OS PREFERENCE + data-motion="off")
+   ============================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .tactile-status-dot::after { display: none !important; }
+}
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+html[data-motion="off"] .tactile-status-dot::after { display: none !important; }
+
+/* STRICT MOTION-LEVEL RULE FOR GLASS:
+   On Subtle, Off, or prefers-reduced-motion: reduce -> NO backdrop-filter blur and NO 3D tilt! */
+html[data-style="glass"][data-motion="subtle"] .tactile-stage,
+html[data-style="glass"][data-motion="off"] .tactile-stage {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--glass-stage-plain) !important;
+}
+html[data-style="glass"][data-motion="subtle"] .tactile-header,
+html[data-style="glass"][data-motion="off"] .tactile-header,
+html[data-style="glass"][data-motion="subtle"] .tactile-dock,
+html[data-style="glass"][data-motion="off"] .tactile-dock,
+html[data-style="glass"][data-motion="subtle"] .tactile-dock-host,
+html[data-style="glass"][data-motion="off"] .tactile-dock-host,
+html[data-style="glass"][data-motion="subtle"] .tactile-popover,
+html[data-style="glass"][data-motion="off"] .tactile-popover,
+html[data-style="glass"][data-motion="subtle"] .tactile-toast,
+html[data-style="glass"][data-motion="off"] .tactile-toast {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--surface-elevated) !important;
+}
+html[data-style="glass"][data-motion="subtle"] .tactile-card,
+html[data-style="glass"][data-motion="off"] .tactile-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  --tilt-rx: 0deg !important;
+  --tilt-ry: 0deg !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-style="glass"] .tactile-stage {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--glass-stage-plain) !important;
+  }
+  html[data-style="glass"] .tactile-header,
+  html[data-style="glass"] .tactile-dock,
+  html[data-style="glass"] .tactile-dock-host,
+  html[data-style="glass"] .tactile-popover,
+  html[data-style="glass"] .tactile-toast {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--surface-elevated) !important;
+  }
+  html[data-style="glass"] .tactile-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    --tilt-rx: 0deg !important;
+    --tilt-ry: 0deg !important;
+  }
+}
+
+/* Phone popover, as in the reference: each row stacks (label above its options) and
+   the option groups fill the width with 44px touch targets. */
+@media (max-width: 560px) {
+  .tactile-popover { left: 10px !important; right: 10px; max-width: none; width: auto; max-height: 70vh; }
+  .tactile-popover-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .tactile-popover .tactile-style-group { display: flex; flex-wrap: wrap; border-radius: 14px; }
+  .tactile-popover .tactile-style-btn { flex: 1 0 auto; min-height: 44px; }
+}

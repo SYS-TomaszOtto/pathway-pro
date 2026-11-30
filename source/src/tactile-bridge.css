@@ -1,0 +1,90 @@
+/* ---------- Tactile Kit bridge for Pathway Pro: connects Tactile Kit's V2 tactile materials, frosted header,
+   physical press/rebound feel, and WCAG Accent Engine cleanly with Pathway Pro's tokens and layout.
+   Zero raw colours here (all tokens come from style.css / tactile.css). ---------- */
+
+/* Keep Pathway Pro's ink, typography, and flat Basic background intact over tactile.css defaults */
+html[data-style] body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+html[data-style="basic"]:is([data-resolved-mode], [data-mode], [data-theme]) body { background-image: none; }
+html[data-style="paper"] :is(h1, h2, h3) { font-family: var(--font-display); }
+
+/* When a custom Tactile Kit accent is active, map its contrast-checked --accent-text into Pathway Pro's --accent-ink */
+html[data-accent] {
+  --accent-ink: var(--accent-text);
+  --focus: var(--accent);
+  --tab-active-ink: var(--accent);
+}
+html[data-accent][data-style="clear"] {
+  --tab-active-bg: var(--accent);
+  --tab-active-ink: var(--accent-text);
+}
+
+/* Header: frosted glass when scrolled + 2px scroll progress hairline from TactileKit */
+header.top.tactile-header {
+  background: var(--panel);
+  border-bottom-color: var(--line);
+}
+html:not([data-motion="off"]):not([data-style="clear"]) header.top.tactile-header.is-scrolled {
+  background: var(--header-glass, var(--panel));
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+}
+
+/* Do not clip badges or focus rings on tabbar buttons */
+html[data-style] .tabbar [role=tab] { overflow: visible; }
+
+/* Tactile button physical feel on non-Clear, non-Off motion */
+html:not([data-motion="off"]):not([data-style="clear"]) :is(button, .btn):not([role=tab]) {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+html[data-motion="full"]:not([data-style="clear"]):not([data-style="paper"]) :is(button, .btn):not([role=tab]):active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* Tactile card subtle lift on hover (respecting Basic flat, Clear calm, Paper offset, Journal editorial) */
+html[data-motion="full"]:not([data-style="clear"]):not([data-style="basic"]):not([data-style="journal"]) :is(.card, .kpi) {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 180ms ease;
+}
+html[data-style="paper"][data-motion="full"] :is(.card, .kpi):hover {
+  transform: translate(-1px, -1px);
+}
+
+/* Style picker trigger button in header */
+#lookPickerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+/* Popover z-index above Pathway Pro header & drawer, hidden when printing */
+.tactile-popover { z-index: 90; }
+.tactile-toast-region { z-index: 95; }
+@media print {
+  .tactile-popover, .tactile-toast-region, .tactile-header-progress { display: none !important; }
+}
+
+/* ---------- Bottom bar = the kit's dock (reference look). #tabbar is the app's own fixed bar, so tactile.js tags it
+   .tactile-dock-host: floating rounded panel 8px in from the edges, Neon rail and pet on its top rim, kit pill,
+   Paper scribble, Journal ink and Clear frame on the tabs. Pathway Pro keeps only the layout here. ---------- */
+html[data-style] .tabbar .tab-label { font: inherit; text-transform: inherit; letter-spacing: inherit; }
+html[data-style] .tabbar.tactile-dock-host { padding-left: 8px; padding-right: 8px; padding-bottom: 6px; }
+.tabbar.tactile-dock-host .tabbar-dock { border-top-color: var(--border); }
+/* Style button in the dock row, like the reference dock's Style control */
+.tabbar-dock #lookPickerBtn { min-height: 40px; padding: 4px 12px; border-radius: 14px; gap: .4rem; font-size: max(11px, .8rem); }
+.look-picker-icon { flex: none; display: block; }
+html[data-style="neon"] .tabbar-dock #lookPickerBtn, html[data-style="paper"] .tabbar-dock #lookPickerBtn { font-family: var(--heading-font); }
+html[data-style="neon"] .tabbar-dock #lookPickerBtn { text-transform: uppercase; letter-spacing: .04em; }
+html[data-style="terminal"] .tabbar-dock #lookPickerBtn { border-radius: 2px; }
+/* Inside the dock the kit's own pill radius applies (Neon and Terminal pages keep their sharp corners elsewhere). */
+html[data-style] .tabbar { --radius-pill: 9999px; }
+/* "More" is a <button>: strip the style's own button look so it matches the link tabs. */
+html[data-style] .tabbar #moreBtn { border: 0; border-radius: var(--radius-pill); min-height: 48px; font-family: inherit; letter-spacing: inherit; }
+html[data-style="paper"] .tabbar #moreBtn, html[data-style="neon"] .tabbar #moreBtn { font-family: var(--heading-font); }
+html[data-style="neon"] .tabbar #moreBtn { letter-spacing: 0.04em; }
+html[data-style]:not([data-indicator="clear-frame"]) .tabbar #moreBtn, html[data-style] .tabbar #moreBtn:not([aria-selected="true"]) { box-shadow: none; }
+html[data-style] .tabbar #moreBtn:not([aria-selected="true"]) { font-weight: 600; background-color: transparent; }
+html[data-indicator="clear-frame"] .tabbar #moreBtn[aria-selected="true"] { border-radius: 10px; }
+html[data-style="terminal"] .tabbar #moreBtn { border-radius: 2px; }

@@ -20,10 +20,12 @@ js = [f'const INST_DATA = {json.dumps(INST, ensure_ascii=False, separators=(",",
       f'// ICE IEng sub-attributes and apprenticeship KSBs, from "IEng Attributes and KSB List.xlsx".\nconst REF = {json.dumps(ref, ensure_ascii=False, separators=(",", ":"))};\n']
 # Whole-line // comments are left out of the built file (they stay in the source) to keep it under the size budget.
 from strip_comments import strip_line_comments
-js += [strip_line_comments(p.read_text()) for p in sorted(src.glob('*.js'))]
+vendor_js = [strip_line_comments((src / 'vendor' / 'tactile.js').read_text())] if (src / 'vendor' / 'tactile.js').exists() else []
+js += vendor_js + [strip_line_comments(p.read_text()) for p in sorted(src.glob('*.js'))]
 page = (src / 'index.html').read_text()
-CSS_FILES = ['style.css', 'paper.css', 'clear.css', 'neon.css', 'journal.css', 'tour.css', 'selfrate.css', 'demo.css']
-css = ''.join((src / f).read_text() for f in CSS_FILES if (src / f).exists())
+CSS_FILES = ['style.css', 'paper.css', 'clear.css', 'neon.css', 'journal.css', 'terminal.css', 'glass.css', 'tactile-bridge.css', 'tour.css', 'selfrate.css', 'demo.css']
+vendor_css = (src / 'vendor' / 'tactile.css').read_text() if (src / 'vendor' / 'tactile.css').exists() else ''
+css = vendor_css + ''.join((src / f).read_text() for f in CSS_FILES if (src / f).exists())
 # Embedded font for the Clear style (SIL OFL 1.1; the licence travels with it as a comment). Browsers only decode it when Clear is in use.
 import base64
 fonts = src / 'fonts'
@@ -40,7 +42,7 @@ main = page.replace('__JS__', '\n'.join(js))
 (out / 'Pathway Pro.html').write_text(main.replace('__TEST__', ''))
 size = len(main.replace('__TEST__', '').encode())
 print('dist/Pathway Pro.html', size // 1000, 'KB')
-BUDGET = 650_000   # raised 23 Nov 2026 (Skills, evidence page, in-app reports to match the server copy); was 580 KB with the embedded font
+BUDGET = 820_000   # raised 30 Nov 2026 for Tactile Kit V2 (6 styles, WCAG Accent Engine, sound synth, tactile materials); was 650 KB
 if '--test' in sys.argv:
     harness = (root / 'test' / 'harness.js').read_text()
     (out / 'Pathway Pro.test.html').write_text(main.replace('__TEST__', f'<script>\n{harness}\n</script>'))

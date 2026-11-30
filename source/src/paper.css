@@ -37,7 +37,7 @@
 [data-style=paper] :is(button, .btn):active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--card-shadow); }
 [data-style=paper] :is(button, .btn):disabled { box-shadow: none; }
 [data-style=paper] :is(input, select, textarea) { border-radius: var(--radius-btn); }
-[data-style=paper] :is(.map-row button, .tline .tags button, .seg button, .tabbar [role=tab], .tour-link button, .tour-reset button) { box-shadow: none; }
+[data-style=paper] :is(.map-row button, .tline .tags button, .seg button, .tour-link button, .tour-reset button) { box-shadow: none; }
 [data-style=paper] .seg button:first-child { border-radius: var(--radius-btn) 0 0 var(--radius-btn); }
 [data-style=paper] .seg button:last-child { border-radius: 0 var(--radius-btn) var(--radius-btn) 0; }
 
@@ -58,19 +58,12 @@
 
 /* search as a pill with a Ctrl K hint (not on touch screens) */
 [data-style=paper] #search { border-radius: var(--radius-pill); padding-left: .8rem; padding-right: 3.6rem; }
-[data-style=paper] .kbd-hint { display: block; position: absolute; right: .55rem; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: .72rem; color: var(--muted); background: var(--panel); border-color: var(--line-strong); }
+[data-style=paper] .kbd-hint { display: block; position: absolute; right: .55rem; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: max(11px, .72rem); color: var(--muted); background: var(--panel); border-color: var(--line-strong); }
 [data-style=paper] #search:focus ~ .kbd-hint, [data-style=paper] #search:not(:placeholder-shown) ~ .kbd-hint { display: none; }
 @media (pointer: coarse), (max-width: 700px) { [data-style=paper] .kbd-hint { display: none; } [data-style=paper] #search { padding-right: .8rem; } }
 
 /* bottom tab bar: cream bar, ink top rule, mono labels; the active tab gets an outlined pill behind its icon and a bold label */
-[data-style=paper] .tabbar { border-top: 1px solid var(--card-line); }
-[data-style=paper] .tabbar [role=tab] { border-top: 0; }
-[data-style=paper] .tab-label { font-size: .72rem; }
-[data-style=paper] .tabbar [role=tab] .tab-icon { box-sizing: content-box; padding: 2px 12px; border: 1px solid transparent; border-radius: var(--radius-pill); }
-[data-style=paper] .tabbar [role=tab].active { color: var(--accent); }
-[data-style=paper] .tabbar [role=tab].active .tab-icon { background: var(--accent-soft); border-color: var(--accent); }
-[data-style=paper] .tabbar [role=tab]:hover { background: none; }
-[data-style=paper] .tabbar [role=tab]:hover .tab-icon { background: var(--soft); }
+/* the bottom bar and its tabs are drawn by the Tactile Kit dock (tactile.css + tactile-bridge.css) */
 [data-style=paper] .tabbar .count { top: 0; left: calc(50% + 10px); border: 1px solid var(--pill-line); color: var(--pill-ink); }
 
 /* guided tour popover */

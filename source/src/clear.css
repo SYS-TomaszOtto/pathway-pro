@@ -8,8 +8,7 @@
 [data-style=clear] :is(button, .btn) { border: 2px solid var(--ink); border-radius: var(--radius-btn); min-height: 44px; font-weight: 700; }
 [data-style=clear] :is(button, .btn).small { min-height: 36px; }
 [data-style=clear] :is(button.primary, .btn.primary) { border-color: var(--accent); }
-[data-style=clear] :is(.map-row button, .tline .tags button, .tabbar [role=tab], .tour-link button, .tour-reset button) { min-height: 0; border-width: 1px; }
-[data-style=clear] .tabbar [role=tab] { border: 0; }
+[data-style=clear] :is(.map-row button, .tline .tags button, .tour-link button, .tour-reset button) { min-height: 0; border-width: 1px; }
 [data-style=clear] a:hover { text-decoration-thickness: 2px; }
 [data-style=clear] :is(input, select, textarea) { min-height: 40px; }
 /* focus: ink ring with a yellow halo (light), a yellow ring (dark) */
@@ -26,9 +25,7 @@
 [data-style=clear] .keypoint { border-left-width: 6px; }
 [data-style=clear] .bar-meter { height: 12px; border: 1px solid var(--line-strong); }
 /* tab bar: 2px ink top rule, the active tab is a filled block with white bold text */
-[data-style=clear] .tabbar { border-top: 2px solid var(--ink); }
-[data-style=clear] .tabbar [role=tab] { font-size: .8125rem; }
-[data-style=clear] .tabbar [role=tab].active { background: var(--tab-active-bg); color: var(--tab-active-ink); border-top-color: transparent; font-weight: 700; border-radius: var(--radius); }
+/* the bottom bar and its tabs are drawn by the Tactile Kit dock (tactile.css + tactile-bridge.css) */
 [data-style=clear] .tabbar [role=tab]:focus-visible { outline-offset: -5px; outline-color: var(--focus); box-shadow: none; }
 [data-style=clear][data-theme=light] .tabbar [role=tab].active:focus-visible { outline-color: var(--focus-halo); }
 /* calm: no meter fill, no draw-ins */
