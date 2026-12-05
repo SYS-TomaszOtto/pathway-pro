@@ -58,6 +58,9 @@ function applyLook() {
   d.setAttribute('data-resolved-mode', resolved);
   if (l.motion === 'off' || l.motion === 'subtle' || l.motion === 'full') d.setAttribute('data-motion', l.motion);
   else d.removeAttribute('data-motion');
+  if (l.motion === 'off' && typeof document.getAnimations === 'function') {
+    document.getAnimations().forEach((a) => { try { a.cancel(); } catch (_) {} });
+  }
 }
 // "Follow the system" changes live when the OS setting changes.
 if (LOOK_MQL) {

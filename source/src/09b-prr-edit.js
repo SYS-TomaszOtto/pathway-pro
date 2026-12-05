@@ -196,6 +196,30 @@ function edCurrentSection() {
   for (const l of before) { const h = /^#{2,3}\s+(.*)$/.exec(l.trim()); const m = h && HEADING_RE.exec(h[1]); const id = m && subIdFromHeading(m[1]); if (id) return id; }
   return null;
 }
+// The side panel when the cursor is not in a section (as on opening): every section's green / red list, with a total.
+function evidenceOverviewHtml(doc) {
+  const secs = doc.sections.filter((s) => s.id);
+  let done = 0, total = 0;
+  for (const s of secs) { const { rows } = evidenceRows(s); total += rows.filter((r) => r.mapped).length; done += rows.filter((r) => r.mapped && r.written).length; }
+  const left = total - done;
+  const sum = !total ? '<p class="small muted">No evidence mapped to this attribute yet.</p>'
+    : left ? `<p class="issue warn ev-total">${left} of ${total} mapped item${total === 1 ? '' : 's'} not written about yet</p>`
+    : `<p class="small good ev-total">All ${total} mapped item${total === 1 ? '' : 's'} written about</p>`;
+  return `<h2>Evidence in this report</h2>${sum}
+    ${secs.map((s) => `<section class="ev-sec">${evidenceListHtml(s, false)}<button type="button" class="small" data-goto="${esc(s.id)}">Go to ${esc(s.id)}</button></section>`).join('')}
+    <p class="muted small">Put the cursor in a section to see its checks and insert evidence.</p>`;
+}
+// Cursor position at the end of a section's text (before the next heading).
+function edSectionEnd(text, id) {
+  let pos = 0, inside = false;
+  for (const l of text.split('\n')) {
+    const h = /^#{2,3}\s+(.*)$/.exec(l.trim()), m = h && HEADING_RE.exec(h[1]), sid = m && subIdFromHeading(m[1]);
+    if (h && inside) return Math.max(0, pos - 1);
+    if (sid === id) inside = true;
+    pos += l.length + 1;
+  }
+  return inside ? text.length : -1;
+}
 function edCheck() {
   const src = $('#edSrc');
   if (!src) return;
@@ -209,7 +233,7 @@ function edCheck() {
   const missing = SUBS.filter((a) => String(a.group) === ED.group && !doc.sections.some((s) => s.id === a.id)).map((a) => a.id);
   const id = edCurrentSection(), s = doc.sections.find((x) => x.id === id);
   const miss = missing.length ? `<p class="issue warn">No heading yet for ${missing.join(', ')}</p>` : '';
-  if (!s) { $('#edSide').innerHTML = miss + '<p class="muted small">Put the cursor in a section to see its checks.</p>'; return; }
+  if (!s) { $('#edSide').innerHTML = evidenceOverviewHtml(doc) + miss; return; }
   const issues = sectionChecks(s, codes, mapped);
   $('#edSide').innerHTML = `<h2>${subLink(s.id)} ${prrChip(s.state === 'draft' && !issues.some((i) => i[0] !== 'info') ? 'ready' : s.state)}</h2>
     <p class="small">${s.words} words</p>
@@ -308,6 +332,12 @@ VIEWS.edit.after = () => {
   $('#edSuggest').addEventListener('mousedown', (e) => { const d = e.target.closest('[data-code]'); if (d) { e.preventDefault(); edInsert(d.dataset.code); } });
   $('#edSide').addEventListener('mousedown', (e) => { if (e.target.closest('[data-ins]')) e.preventDefault(); });   // keep the cursor in the text
   $('#edSide').addEventListener('click', (e) => {
+    const go = e.target.closest('[data-goto]');
+    if (go) {
+      const at = edSectionEnd(src.value, go.dataset.goto);
+      if (at >= 0) { src.focus(); src.setSelectionRange(at, at); src.blur(); src.focus(); edCheck(); }
+      return;
+    }
     const b = e.target.closest('[data-ins]');
     if (!b || !canEdit()) return;
     // a new paragraph at the end of the line the cursor is on

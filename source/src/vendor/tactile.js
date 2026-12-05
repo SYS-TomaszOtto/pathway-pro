@@ -1001,6 +1001,7 @@
     var activeIdx = tabButtons.findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; });
     if (activeIdx < 0) activeIdx = 0;
 
+    var destroyed = false;
     var pillAnim = null, penAnim = null, exitTimer = 0;
     var pillRect = { left: 0, width: 0 };
 
@@ -1100,6 +1101,7 @@
     }
 
     function runCuteIdleMove(isPoke) {
+      if (destroyed) return;
       if (root.dataset.indicator !== 'world-portal' || !isMotionActive() || (!isPoke && state.motion !== 'full') || portal.hopRaf) {
         if (!isPoke) schedulePetIdle();
         return;
@@ -1202,17 +1204,22 @@
 
     function schedulePetIdle(baseDelay) {
       clearTimeout(portal.idleTimer);
+      portal.idleTimer = 0;
+      if (destroyed) return;
       var minMs = typeof baseDelay === 'number' ? baseDelay : 4200;
-      portal.idleTimer = setTimeout(function () { runCuteIdleMove(false); }, minMs + Math.random() * 1800);
+      portal.idleTimer = setTimeout(function () {
+        portal.idleTimer = 0;
+        if (!destroyed) runCuteIdleMove(false);
+      }, minMs + Math.random() * 1800);
     }
 
     var pillRetry = 0;
     function setPillImmediate(btn) {
-      if (!btn) return;
+      if (destroyed || !btn) return;
       // Hidden or not laid out yet (collapsed bar, background tab): retry instead of
       // writing a 0px-wide pill that later shows as a 2px sliver.
       if (btn.offsetWidth < 4) {
-        if (!pillRetry) pillRetry = setTimeout(function () { pillRetry = 0; setPillImmediate(tabButtons[activeIdx]); }, 250);
+        if (!pillRetry) pillRetry = setTimeout(function () { pillRetry = 0; if (!destroyed) setPillImmediate(tabButtons[activeIdx]); }, 250);
         return;
       }
       if (pillAnim) { pillAnim.cancel(); pillAnim = null; }
@@ -1414,9 +1421,10 @@
       if (typeof cfg.onTabChange === 'function') cfg.onTabChange(nextIndex, tabButtons[nextIndex].dataset.tactileTab);
     }
 
+    var btnHandlers = [];
     tabButtons.forEach(function (btn, idx) {
-      btn.addEventListener('click', function () { activateTab(idx); });
-      btn.addEventListener('pointerenter', function () {
+      function onClick() { activateTab(idx); }
+      function onEnter() {
         if (root.dataset.indicator !== 'world-portal' || !isMotionActive() || portal.hopRaf || idx === activeIdx) return;
         var dir = getTabCenter(btn) >= portal.dimpleX ? 1 : -1;
         var sub = state.motion === 'subtle';
@@ -1424,16 +1432,20 @@
         portal.isPeering = true;
         portalToken.classList.add('is-peering');
         animatePetPose(dir * (sub ? 3.5 : 6.5), dir * (sub ? 9 : 16), 1.08, 0.94, 180);
-      });
-      btn.addEventListener('pointerleave', function () {
+      }
+      function onLeave() {
         if (!portal.isPeering) return;
         portal.isPeering = false;
         portalToken.classList.remove('is-peering');
         if (!portal.hopRaf && !portal.inIdleMove) animatePetPose(0, 0, 1, 1, 220);
-      });
+      }
+      btn.addEventListener('click', onClick);
+      btn.addEventListener('pointerenter', onEnter);
+      btn.addEventListener('pointerleave', onLeave);
+      btnHandlers.push({ btn: btn, onClick: onClick, onEnter: onEnter, onLeave: onLeave });
     });
 
-    tabsEl.addEventListener('keydown', function (e) {
+    function onTabsKeydown(e) {
       var idx = tabButtons.indexOf(document.activeElement);
       if (idx < 0) return;
       var n = tabButtons.length, next = -1;
@@ -1445,23 +1457,25 @@
       e.preventDefault();
       activateTab(next);
       tabButtons[next].focus();
-    });
+    }
+    tabsEl.addEventListener('keydown', onTabsKeydown);
 
     // Horizontally scrolling tab rows (many tabs on a phone): keep the pet over the
     // active tab while the row scrolls, and fade it out when that tab is scrolled away.
     var scrollRaf = 0;
-    tabsEl.addEventListener('scroll', function () {
-      if (scrollRaf || elasticSurface.parentNode === tabsEl) return;
+    function onTabsScroll() {
+      if (destroyed || scrollRaf || elasticSurface.parentNode === tabsEl) return;
       scrollRaf = requestAnimationFrame(function () {
         scrollRaf = 0;
-        if (portal.hopRaf || root.dataset.indicator !== 'world-portal') return;
+        if (destroyed || portal.hopRaf || root.dataset.indicator !== 'world-portal') return;
         var cx = getTabCenter(tabButtons[activeIdx]);
         var w = elasticSurface.offsetWidth || portal.width;
         portal.dimpleX = cx; portal.tokenX = cx;
         portal.tokenOpacity = (cx < 0 || cx > w) ? 0 : 1;
         renderElastic();
       });
-    }, { passive: true });
+    }
+    tabsEl.addEventListener('scroll', onTabsScroll, { passive: true });
 
     // Re-sync on real layout changes only; ignore 1px ResizeObserver jitter.
     function layoutSig() {
@@ -1469,8 +1483,10 @@
       return [tabsEl.offsetWidth || 0, b ? b.offsetLeft : 0, b ? b.offsetWidth : 0, elasticSurface.offsetWidth || 0];
     }
     var lastSig = layoutSig();
+    var ro = null;
     if (typeof ResizeObserver === 'function') {
-      var ro = new ResizeObserver(function () {
+      ro = new ResizeObserver(function () {
+        if (destroyed) return;
         elasticSurface.classList.toggle('is-tabs-hidden', !tabsEl.offsetWidth);
         var sig = layoutSig(), changed = false;
         for (var i = 0; i < sig.length; i++) { if (Math.abs(sig[i] - lastSig[i]) > 1) changed = true; }
@@ -1486,18 +1502,44 @@
 
     syncTabStops();
     schedulePetIdle();
-    requestAnimationFrame(function () {
+    var initRaf = requestAnimationFrame(function () {
+      initRaf = 0;
+      if (destroyed) return;
       setPillImmediate(tabButtons[activeIdx]);
       setWorldPortalImmediate(tabButtons[activeIdx], activeIdx);
     });
 
+    function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      clearTimeout(portal.idleTimer); portal.idleTimer = 0;
+      clearTimeout(pillRetry); pillRetry = 0;
+      clearTimeout(exitTimer); exitTimer = 0;
+      clearPortalTimers();
+      if (portal.rafId) { cancelAnimationFrame(portal.rafId); portal.rafId = 0; }
+      if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = 0; }
+      if (initRaf) { cancelAnimationFrame(initRaf); initRaf = 0; }
+      if (pillAnim) { pillAnim.cancel(); pillAnim = null; }
+      if (penAnim) { penAnim.cancel(); penAnim = null; }
+      if (ro) { ro.disconnect(); ro = null; }
+      tabsEl.removeEventListener('keydown', onTabsKeydown);
+      tabsEl.removeEventListener('scroll', onTabsScroll);
+      btnHandlers.forEach(function (h) {
+        h.btn.removeEventListener('click', h.onClick);
+        h.btn.removeEventListener('pointerenter', h.onEnter);
+        h.btn.removeEventListener('pointerleave', h.onLeave);
+      });
+    }
+
     return {
       activate: activateTab,
       syncImmediate: function () {
+        if (destroyed) return;
         setPillImmediate(tabButtons[activeIdx]);
         setWorldPortalImmediate(tabButtons[activeIdx], activeIdx);
       },
-      refreshWorldTint: function () { applyWorldTint(activeIdx); }
+      refreshWorldTint: function () { if (!destroyed) applyWorldTint(activeIdx); },
+      destroy: destroy
     };
   }
 
@@ -1705,13 +1747,21 @@
       headerEl.classList.toggle('is-scrolled', isMotionActive() && y > 8);
       bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
     }
-    window.addEventListener('scroll', function () {
+    function onScroll() {
       if (raf) return;
       raf = requestAnimationFrame(function () { raf = 0; update(); });
-    }, { passive: true });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', update);
     update();
-    return { update: update };
+    return {
+      update: update,
+      destroy: function () {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', update);
+      }
+    };
   }
 
   /* ==========================================================================
@@ -1772,6 +1822,10 @@
 
     var tabsEl = elFrom(options.tabs || '.tactile-tabs');
     if (tabsEl) {
+      if (tabController && typeof tabController.destroy === 'function') {
+        tabController.destroy();
+        tabController = null;
+      }
       var panels = options.panels
         ? (typeof options.panels === 'string' ? document.querySelectorAll(options.panels) : options.panels)
         : null;
@@ -1779,7 +1833,13 @@
     }
 
     var headerEl = elFrom(options.header || '.tactile-header');
-    if (headerEl) headerController = createHeaderController(headerEl);
+    if (headerEl) {
+      if (headerController && typeof headerController.destroy === 'function') {
+        headerController.destroy();
+        headerController = null;
+      }
+      headerController = createHeaderController(headerEl);
+    }
 
     return window.TactileKit;
   }

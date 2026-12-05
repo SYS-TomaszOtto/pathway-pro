@@ -44,7 +44,7 @@ function renderHeader(active) {
       <span id="saveState" class="save-state">${S.dirty ? 'Saving…' : isMentor() || S.data.saved ? 'Saved' : ''}</span>` : ''}</div>`;
   if (typeof mountLookPicker === 'function') mountLookPicker(bar.querySelector('.top-right'));
   renderTabbar(active, openFb);
-  if (S.demo) demoBanner();
+  if (S.demo) demoBanner(); else $$('#top .demo-banner').forEach((b) => b.remove());
   if (S.data) bindSearch();
   if ($('#undoBtn')) { $('#undoBtn').addEventListener('click', () => undoStep(false)); $('#redoBtn').addEventListener('click', () => undoStep(true)); }
 }

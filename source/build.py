@@ -25,6 +25,9 @@ js += vendor_js + [strip_line_comments(p.read_text()) for p in sorted(src.glob('
 page = (src / 'index.html').read_text()
 CSS_FILES = ['style.css', 'paper.css', 'clear.css', 'neon.css', 'journal.css', 'terminal.css', 'glass.css', 'tactile-bridge.css', 'tour.css', 'selfrate.css', 'demo.css']
 vendor_css = (src / 'vendor' / 'tactile.css').read_text() if (src / 'vendor' / 'tactile.css').exists() else ''
+if vendor_css:
+    vendor_css = re.sub(r'/\*.*?\*/', '', vendor_css, flags=re.S)
+    vendor_css = '\n'.join(l.strip() for l in vendor_css.splitlines() if l.strip()) + '\n'
 css = vendor_css + ''.join((src / f).read_text() for f in CSS_FILES if (src / f).exists())
 # Embedded font for the Clear style (SIL OFL 1.1; the licence travels with it as a comment). Browsers only decode it when Clear is in use.
 import base64

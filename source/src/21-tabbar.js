@@ -63,11 +63,8 @@ function fitTabbar() {
 
 function dockPageControls() {
   const slot = $('#dockFilters');
-  if (!slot) return;
-  slot.innerHTML = '';
-  const items = $$('#main [data-dock]');
-  items.forEach((el) => slot.append(el));
-  slot.querySelectorAll('.sub-tabs').forEach((box) => {
+  if (slot) slot.innerHTML = '';
+  $$('#main .sub-tabs').forEach((box) => {
     const toggle = $('.filter-toggle', box);
     const controls = $('.filter-controls', box);
     if (!toggle || !controls) return;
@@ -81,7 +78,6 @@ function dockPageControls() {
     toggle.addEventListener('click', () => {
       const open = box.classList.toggle('open');
       toggle.setAttribute('aria-expanded', String(open));
-      fitTabbar();
     });
     controls.addEventListener('change', syncCount);
     controls.addEventListener('input', syncCount);

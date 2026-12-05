@@ -212,6 +212,8 @@ function leaveDemo() {
 }
 
 function demoBanner() {
+  // The header stays between pages (1 Dec 2026), so replace the banner rather than add another one each time.
+  $$('#top .demo-banner').forEach((b) => b.remove());
   $('#top').insertAdjacentHTML('beforeend', `<div class="demo-banner" role="region" aria-label="Sample data notice">
     <span><b>Sample data:</b> nothing here is saved.</span>
     <span class="row"><button class="primary small" id="demoStart">Start my own portfolio</button><button class="small" id="demoLeave">Leave the sample</button></span></div>`);
